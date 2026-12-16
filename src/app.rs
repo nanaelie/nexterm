@@ -47,7 +47,6 @@ fn add_terminal_tab(
 
     let notebook_weak = notebook.downgrade();
     let terminal_ref = terminal.clone();
-    let state_close = state.clone();
     close_button.connect_clicked(move |_| {
         if let Some(notebook) = notebook_weak.upgrade() {
             close_terminal_page(&notebook, &terminal_ref, &state_close);
@@ -499,10 +498,11 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState, terminals: &
     });
 
     let state_live = state.clone();
+    let terminals_scrollback = terminals.clone();
     scrollback.connect_value_changed(move |spin| {
         state_live.config.borrow_mut().terminal.scrollback_limit = spin.value() as i64;
-        for index in 0..terminals.n_pages() {
-            if let Some(terminal) = terminals.nth_page(Some(index)).and_then(|page| page.downcast::<vte4::Terminal>().ok()) {
+        for index in 0..terminals_scrollback.n_pages() {
+            if let Some(terminal) = terminals_scrollback.nth_page(Some(index)).and_then(|page| page.downcast::<vte4::Terminal>().ok()) {
                 terminal.set_scrollback_lines(spin.value() as i64);
             }
         }
