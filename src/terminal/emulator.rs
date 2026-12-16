@@ -10,30 +10,8 @@ use crate::themes::Theme;
 pub fn create(config: &AppConfig, theme: &Theme) -> Terminal {
     let terminal = Terminal::new();
 
-    let foreground = parse_rgba(&theme.terminal_foreground, 215.0 / 255.0, 229.0 / 255.0, 220.0 / 255.0);
-    let background = parse_rgba(&theme.terminal_background, 8.0 / 255.0, 13.0 / 255.0, 10.0 / 255.0);
-    let cursor = parse_rgba(&theme.cursor, 0.0, 1.0, 0.624);
-    let selection = parse_rgba(&theme.selection, 36.0 / 255.0, 83.0 / 255.0, 57.0 / 255.0);
-
-    let font = FontDescription::from_string(&format!(
-        "{} {}",
-        config.typography.font_family, config.typography.font_size
-    ));
-    let palette: Vec<gtk4::gdk::RGBA> = theme
-        .ansi
-        .iter()
-        .map(|color| gtk4::gdk::RGBA::parse(color).unwrap_or_else(|_| gtk4::gdk::RGBA::new(0.0, 0.0, 0.0, 1.0)))
-        .collect();
-    let palette_refs: Vec<&gtk4::gdk::RGBA> = palette.iter().collect();
-
-    terminal.set_colors(
-        Some(&foreground),
-        Some(&background),
-        palette_refs.as_slice(),
-    );
-    terminal.set_color_cursor(Some(&cursor));
-    terminal.set_color_highlight(Some(&selection));
-    terminal.set_font(Some(&font));
+    apply_theme(&terminal, theme);
+    apply_font(&terminal, config);
     terminal.set_scrollback_lines(config.terminal.scrollback_limit);
     terminal.set_audible_bell(config.terminal.bell == "audible");
     terminal.set_margin_start(config.terminal.padding);
@@ -98,6 +76,22 @@ fn safe_start_directory(configured: &str) -> String {
             .to_string_lossy()
             .into_owned()
     }
+}
+
+pub fn apply_theme(terminal: &Terminal, theme: &Theme) {
+    let foreground = parse_rgba(&theme.terminal_foreground, 215.0 / 255.0, 229.0 / 255.0, 220.0 / 255.0);
+    let background = parse_rgba(&theme.terminal_background, 8.0 / 255.0, 13.0 / 255.0, 10.0 / 255.0);
+    let cursor = parse_rgba(&theme.cursor, 0.0, 1.0, 0.624);
+    let selection = parse_rgba(&theme.selection, 36.0 / 255.0, 83.0 / 255.0, 57.0 / 255.0);
+    let palette: Vec<gtk4::gdk::RGBA> = theme
+        .ansi
+        .iter()
+        .map(|color| gtk4::gdk::RGBA::parse(color).unwrap_or_else(|_| gtk4::gdk::RGBA::new(0.0, 0.0, 0.0, 1.0)))
+        .collect();
+    let palette_refs: Vec<&gtk4::gdk::RGBA> = palette.iter().collect();
+    terminal.set_colors(Some(&foreground), Some(&background), palette_refs.as_slice());
+    terminal.set_color_cursor(Some(&cursor));
+    terminal.set_color_highlight(Some(&selection));
 }
 
 pub fn apply_font(terminal: &Terminal, config: &AppConfig) {
