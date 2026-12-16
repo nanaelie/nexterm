@@ -27,6 +27,9 @@ fn add_terminal_tab(
 
     let label = gtk::Label::new(Some(&format!("Terminal {index}")));
     label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    label.set_visible(true);
+    label.set_hexpand(true);
+    label.add_css_class("tab-title");
 
     let close_button = gtk::Button::with_label("×");
     close_button.add_css_class("tab-close");
@@ -48,14 +51,6 @@ fn add_terminal_tab(
     close_button.connect_clicked(move |_| {
         if let Some(notebook) = notebook_weak.upgrade() {
             close_terminal_page(&notebook, &terminal_ref, &state_close);
-        }
-    });
-
-    let label_ref = label.clone();
-    terminal.connect_window_title_changed(move |terminal| {
-        let title = terminal.window_title().filter(|title| !title.is_empty());
-        if let Some(title) = title {
-            label_ref.set_text(title.as_str());
         }
     });
 
