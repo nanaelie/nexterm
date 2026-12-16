@@ -440,11 +440,26 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState, terminals: &
 
     let state_live = state.clone();
     let terminals_live = terminals.clone();
+    let background_color_theme = background_color.clone();
+    let foreground_color_theme = foreground_color.clone();
+    let cursor_color_theme = cursor_color.clone();
+    let selection_color_theme = selection_color.clone();
     theme_combo.connect_changed(move |combo| {
         if let Some(name) = combo.active_text() {
             if let Some(theme) = Theme::by_name(name.as_str()) {
-                state_live.config.borrow_mut().theme = name.to_string();
+                {
+                    let mut config = state_live.config.borrow_mut();
+                    config.theme = name.to_string();
+                    config.colors.background = theme.terminal_background.clone();
+                    config.colors.foreground = theme.terminal_foreground.clone();
+                    config.colors.cursor = theme.cursor.clone();
+                    config.colors.selection = theme.selection.clone();
+                }
                 state_live.theme.replace(theme.clone());
+                background_color_theme.set_text(&theme.terminal_background);
+                foreground_color_theme.set_text(&theme.terminal_foreground);
+                cursor_color_theme.set_text(&theme.cursor);
+                selection_color_theme.set_text(&theme.selection);
                 theme.apply();
                 apply_terminal_preferences(&terminals_live, &state_live);
                 if let Err(error) = crate::config::save(&state_live.config.borrow()) {
@@ -571,7 +586,13 @@ pub fn build(app: &gtk::Application) {
     if let Some(error) = error {
         eprintln!("NEXTERM: {error}");
     }
-    let theme = Theme::by_name(&config.theme).unwrap_or_else(crate::themes::cybersecurity);
+    let mut theme = Theme::by_name(&config.theme).unwrap_or_else(crate::themes::cybersecurity);
+    theme.background = config.colors.background.clone();
+    theme.terminal_background = config.colors.background.clone();
+    theme.foreground = config.colors.foreground.clone();
+    theme.terminal_foreground = config.colors.foreground.clone();
+    theme.cursor = config.colors.cursor.clone();
+    theme.selection = config.colors.selection.clone();
     theme.apply();
 
     let state = AppState {
