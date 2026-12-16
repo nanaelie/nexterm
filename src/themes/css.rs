@@ -37,10 +37,26 @@ notebook > header { background: @bg; border: none; border-bottom: 1px solid @bor
 notebook > header > tabs { margin: 0; }
 notebook > header > tabs > tab { background: transparent; color: @muted; min-height: 24px; padding: 3px 4px 3px 10px; margin: 0; border: none; border-right: 1px solid @border; box-shadow: none; transition: background 120ms, color 120ms; }
 notebook > header > tabs > tab:hover { background: @secondary; color: @fg; }
+.preferences-notebook > header > tabs > tab,
+.preferences-notebook > header > tabs > tab:hover,
+.preferences-notebook > header > tabs > tab:checked,
+.preferences-notebook > header > tabs > tab:focus,
+.preferences-notebook > header > tabs > tab:focus-visible {
+    border: none;
+    border-left: none;
+    border-right: none;
+    outline-style: none;
+    outline-width: 0;
+    box-shadow: none;
+}
+.preferences-notebook > header > tabs > tab:checked { box-shadow: inset 0 -2px @accent; }
 notebook > header > tabs > tab:checked { background: @secondary; color: @fg; box-shadow: inset 0 -2px @accent; }
 .tab-exited { color: #ff4d6d; }
 
-.brand { color: @accent; font-family: monospace; font-weight: bold; letter-spacing: 2px; padding: 0 10px; }
+.app-header { background: @bg; color: @fg; border-bottom: 1px solid @border; padding: 6px 10px; min-height: 38px; }
+.header-section { color: @muted; font-size: smaller; letter-spacing: 1px; }
+.header-controls { spacing: 1px; }
+.brand { color: @accent; font-family: monospace; font-weight: bold; letter-spacing: 2px; padding: 0 4px; }
 .section { color: @accent; font-weight: bold; margin-top: 4px; }
 .hint { color: @muted; font-size: smaller; }
 .error { color: #ff4d6d; }
