@@ -29,6 +29,7 @@ fn sheet(theme: &Theme, padding: i32) -> String {
     let muted = theme.muted.as_deref().unwrap_or(&theme.foreground);
     let template = r"
 window {
+    border-radius: 10px;
     background-color: @bg;
     background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
     background-size: 20px 20px;
@@ -42,6 +43,16 @@ window headerbar {
     border-bottom: 1px solid @border;
     box-shadow: none;
     min-height: 34px;
+}
+window > box {
+    border-radius: 10px;
+}
+.main-root,
+.preferences-root {
+    background-color: @bg;
+    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
+    background-size: 20px 20px;
+    border-radius: 10px;
 }
 label { color: inherit; }
 
@@ -87,7 +98,8 @@ notebook > header > tabs > tab:checked { background: @secondary; color: @fg; box
     padding: 6px 10px;
     min-height: 38px;
 }
-.header-section { color: @muted; font-size: smaller; letter-spacing: 1px; }
+ .header-section { color: @muted; font-size: smaller; letter-spacing: 1px; }
+.header-title { color: @fg; font-size: 0.95em; font-weight: 600; letter-spacing: 0.5px; }
 .header-controls { spacing: 1px; }
 .brand { color: @accent; font-family: monospace; font-weight: bold; letter-spacing: 2px; padding: 0 4px; }
 .section { color: @accent; font-weight: bold; margin-top: 4px; }
@@ -99,6 +111,7 @@ button { background: @secondary; color: @fg; border: 1px solid @border; border-r
 button:hover { border-color: @accent; }
 button:disabled { color: @muted; }
 button.flat, button.tab-close { background: transparent; border-color: transparent; color: @muted; min-width: 22px; padding: 1px 4px; }
+button.settings-close { min-width: 30px; min-height: 30px; padding: 0; }
 button.flat:hover, button.flat:checked { background: @secondary; color: @accent; border-color: transparent; }
 button.tab-close { min-height: 18px; min-width: 18px; padding: 0; }
 button.tab-close:hover, button.window-close:hover { background: alpha(#ff4d6d, 0.18); color: #ff4d6d; border-color: transparent; }
