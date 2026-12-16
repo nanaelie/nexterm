@@ -50,30 +50,22 @@ pub fn show(parent: &gtk::ApplicationWindow, context: &Rc<Context>) {
         .modal(true)
         .destroy_with_parent(true)
         .build();
-    let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let header = gtk::CenterBox::new();
     header.add_css_class("app-header");
-    let brand = gtk::Label::new(Some("NEXTERM"));
-    brand.add_css_class("brand");
-    let brand_handle = gtk::WindowHandle::new();
-    brand_handle.set_child(Some(&brand));
-    header.append(&brand_handle);
-    let subtitle = gtk::Label::new(Some("SETTINGS"));
-    subtitle.add_css_class("header-section");
-    header.append(&subtitle);
-    let drag = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    drag.set_hexpand(true);
-    let drag_handle = gtk::WindowHandle::new();
-    drag_handle.set_hexpand(true);
-    drag_handle.set_child(Some(&drag));
-    header.append(&drag_handle);
+    let title = gtk::Label::new(Some("Settings"));
+    title.add_css_class("header-title");
+    let title_handle = gtk::WindowHandle::new();
+    title_handle.set_child(Some(&title));
+    header.set_center_widget(Some(&title_handle));
     let close = gtk::Button::from_icon_name("window-close-symbolic");
     close.add_css_class("flat");
     close.add_css_class("window-close");
+    close.add_css_class("settings-close");
     close.set_tooltip_text(Some("Close settings"));
     close.set_focus_on_click(false);
     let close_window = window.clone();
     close.connect_clicked(move |_| close_window.close());
-    header.append(&close);
+    header.set_end_widget(Some(&close));
     window.set_titlebar(Some(&header));
 
     let status = gtk::Label::new(None);
@@ -105,6 +97,7 @@ pub fn show(parent: &gtk::ApplicationWindow, context: &Rc<Context>) {
         notebook.append_page(&scrolled, Some(&gtk::Label::new(Some(title))));
     }
     let root = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    root.add_css_class("preferences-root");
     root.append(&notebook);
     root.append(&status);
     window.set_child(Some(&root));
