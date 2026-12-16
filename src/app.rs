@@ -72,9 +72,6 @@ fn add_terminal_tab(
                 }
             }
         }
-        if state_close.config.borrow().behavior.confirm_close {
-            // Exited sessions require no confirmation.
-        }
     });
 
     add_terminal_context_menu(&terminal);
@@ -112,9 +109,6 @@ fn close_terminal_page(notebook: &gtk::Notebook, terminal: &vte4::Terminal, stat
 
 fn remove_terminal_page(notebook: &gtk::Notebook, terminal: &vte4::Terminal, state: &AppState) {
     if let Some(page) = notebook.page_num(terminal) {
-        if let Some(pty) = terminal.pty() {
-            let _ = pty;
-        }
         notebook.remove_page(Some(page));
     }
     if notebook.n_pages() == 0 {
@@ -362,7 +356,7 @@ pub fn build(app: &gtk::Application) {
         .default_width(1100)
         .default_height(720)
         .build();
-    window.set_decorated(false);
+    window.set_decorated(true);
 
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let header = gtk::HeaderBar::new();
