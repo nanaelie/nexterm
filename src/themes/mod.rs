@@ -37,7 +37,8 @@ impl Theme {
             .header-button:hover {{ background: {secondary}; }}
             notebook, notebook > stack {{ background: {bg}; border: none; }}
             notebook > header {{ background: {bg}; border-bottom: 1px solid {border}; }}
-            notebook tab {{ background: {bg}; color: {fg}; padding: 5px 8px; border: none; }}
+            notebook tab {{ background: {bg}; color: {fg}; padding: 4px 7px; border: none; }}
+            notebook tab label, .tab-title {{ color: {fg}; font-size: 12px; }}
             notebook tab:checked {{ background: {secondary}; color: {accent}; box-shadow: inset 0 -2px {accent}; }}
             .tab-close {{ background: transparent; color: {fg}; border: none; border-radius: 4px; padding: 0 5px; min-width: 20px; min-height: 20px; box-shadow: none; }}
             .tab-close:hover {{ background: #382020; color: #ff5555; }}
@@ -209,6 +210,6 @@ pub fn save_custom_theme(theme: &Theme) -> io::Result<PathBuf> {
 fn ansi_palette(black: &str, red: &str, green: &str, yellow: &str, blue: &str, magenta: &str, cyan: &str, white: &str) -> [String; 16] {
     [
         black.into(), red.into(), green.into(), yellow.into(), blue.into(), magenta.into(), cyan.into(), white.into(),
-        "#46504b".into(), red.into(), green.into(), yellow.into(), blue.into(), magenta.into(), cyan.into(), "#f8f8f2".into(),
+        "#46504b".into(), "#ff7777".into(), "#73ff9a".into(), "#ffff9a".into(), "#80b8ff".into(), "#d6a8ff".into(), "#a0f0ff".into(), "#ffffff".into(),
     ]
 }
