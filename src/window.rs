@@ -131,8 +131,16 @@ impl TerminalWindow {
         controls.add_css_class("header-controls");
         controls.append(&bar_button("list-add-symbolic", "New terminal", Some("win.new-tab")));
         controls.append(&bar_button("emblem-system-symbolic", "Settings", Some("win.settings")));
-        controls.append(&bar_button("window-minimize-symbolic", "Minimize", Some("window.minimize")));
-        controls.append(&bar_button("window-maximize-symbolic", "Maximize", Some("window.toggle-maximized")));
+        controls.append(&bar_button(
+            "window-minimize-symbolic",
+            "Minimize",
+            Some("window.minimize"),
+        ));
+        controls.append(&bar_button(
+            "window-maximize-symbolic",
+            "Maximize",
+            Some("window.toggle-maximized"),
+        ));
         let close = bar_button("window-close-symbolic", "Close window", Some("window.close"));
         close.add_css_class("window-close");
         controls.append(&close);
