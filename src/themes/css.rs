@@ -93,7 +93,7 @@ notebook > header > tabs > tab:checked { background: @secondary; color: @fg; box
 }
  .header-section { color: @muted; font-size: smaller; letter-spacing: 1px; }
 .header-title { color: @fg; font-size: 0.95em; font-weight: 600; letter-spacing: 0.5px; }
-.header-controls { spacing: 1px; }
+
 .brand { color: @accent; font-family: monospace; font-weight: bold; letter-spacing: 2px; padding: 0 4px; }
 .section { color: @accent; font-weight: bold; margin-top: 4px; }
 .hint { color: @muted; font-size: smaller; }
