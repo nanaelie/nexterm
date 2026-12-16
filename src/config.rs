@@ -175,8 +175,17 @@ pub fn save(config: &AppConfig) -> io::Result<()> {
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
 
     let temp = dir.join(format!(".config.toml.{}.tmp", std::process::id()));
-    fs::write(&temp, text)?;
-    fs::rename(&temp, &path)
+    if let Err(error) = fs::write(&temp, text) {
+        let _ = fs::remove_file(&temp);
+        return Err(error);
+    }
+    match fs::rename(&temp, &path) {
+        Ok(()) => Ok(()),
+        Err(error) => {
+            let _ = fs::remove_file(&temp);
+            Err(error)
+        }
+    }
 }
 
 fn validate(mut config: AppConfig) -> AppConfig {
