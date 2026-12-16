@@ -20,7 +20,7 @@ pub fn create(config: &AppConfig, theme: &Theme) -> vte4::Terminal {
 pub fn apply_preferences(terminal: &vte4::Terminal, config: &AppConfig, theme: &Theme) {
     let foreground = rgba(&theme.terminal_foreground);
     let mut background = rgba(&theme.background);
-    background.set_alpha(0.0);
+    background.set_alpha(0.88);
     let palette: Vec<gdk::RGBA> = theme.ansi.iter().map(|color| rgba(color)).collect();
     let palette: Vec<&gdk::RGBA> = palette.iter().collect();
     terminal.set_colors(Some(&foreground), Some(&background), &palette);
