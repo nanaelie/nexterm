@@ -47,6 +47,7 @@ fn add_terminal_tab(
 
     let notebook_weak = notebook.downgrade();
     let terminal_ref = terminal.clone();
+    let state_close = state.clone();
     close_button.connect_clicked(move |_| {
         if let Some(notebook) = notebook_weak.upgrade() {
             close_terminal_page(&notebook, &terminal_ref, &state_close);
@@ -54,7 +55,6 @@ fn add_terminal_tab(
     });
 
     let notebook_close = notebook.clone();
-    let state_close = state.clone();
     terminal.connect_child_exited(move |terminal, _status| {
         terminal.set_sensitive(false);
         if let Some(_page) = notebook_close.page_num(terminal) {
