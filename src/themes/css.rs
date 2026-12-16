@@ -28,12 +28,37 @@ pub fn apply(theme: &Theme, padding: i32) {
 fn sheet(theme: &Theme, padding: i32) -> String {
     let muted = theme.muted.as_deref().unwrap_or(&theme.foreground);
     let template = r"
-window { background: @bg; color: @fg; }
-window headerbar { background: @bg; color: @fg; border-bottom: 1px solid @border; box-shadow: none; min-height: 34px; }
+window {
+    background-color: @bg;
+    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: @fg;
+}
+window headerbar {
+    background-color: @bg;
+    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: @fg;
+    border-bottom: 1px solid @border;
+    box-shadow: none;
+    min-height: 34px;
+}
 label { color: inherit; }
 
-notebook, notebook > stack { background: @bg; border: none; }
-notebook > header { background: @bg; border: none; border-bottom: 1px solid @border; padding: 0; }
+notebook, notebook > stack {
+    background-color: @bg;
+    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: none;
+}
+notebook > header {
+    background-color: @bg;
+    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: none;
+    border-bottom: 1px solid @border;
+    padding: 0;
+}
 notebook > header > tabs { margin: 0; }
 notebook > header > tabs > tab { background: transparent; color: @muted; min-height: 24px; padding: 3px 4px 3px 10px; margin: 0; border: none; border-right: 1px solid @border; box-shadow: none; transition: background 120ms, color 120ms; }
 notebook > header > tabs > tab:hover { background: @secondary; color: @fg; }
@@ -53,7 +78,15 @@ notebook > header > tabs > tab:hover { background: @secondary; color: @fg; }
 notebook > header > tabs > tab:checked { background: @secondary; color: @fg; box-shadow: inset 0 -2px @accent; }
 .tab-exited { color: #ff4d6d; }
 
-.app-header { background: @bg; color: @fg; border-bottom: 1px solid @border; padding: 6px 10px; min-height: 38px; }
+.app-header {
+    background-color: @bg;
+    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: @fg;
+    border-bottom: 1px solid @border;
+    padding: 6px 10px;
+    min-height: 38px;
+}
 .header-section { color: @muted; font-size: smaller; letter-spacing: 1px; }
 .header-controls { spacing: 1px; }
 .brand { color: @accent; font-family: monospace; font-weight: bold; letter-spacing: 2px; padding: 0 4px; }
@@ -86,8 +119,18 @@ popover modelbutton { min-height: 24px; padding: 1px 8px; border-radius: 3px; }
 popover modelbutton:hover, popover row:hover, popover row:selected { background: alpha(@accent, 0.15); }
 popover modelbutton:disabled { color: @muted; }
 
-.search-bar { background: @secondary; border-top: 1px solid @border; padding: 3px 6px; }
-.terminal-page { background: @terminal; }
+.search-bar {
+    background-color: @secondary;
+    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
+    background-size: 20px 20px;
+    border-top: 1px solid @border;
+    padding: 3px 6px;
+}
+.terminal-page {
+    background-color: @terminal;
+    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
+    background-size: 20px 20px;
+}
 .terminal-page vte-terminal { padding: @paddingpx; }
 .terminal-page scrollbar { background: @terminal; border: none; }
 scrollbar slider { background: @border; min-width: 5px; min-height: 24px; }
