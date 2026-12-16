@@ -111,7 +111,7 @@ impl TerminalWindow {
         this
     }
 
-    fn build_top_bar(&self) -> gtk::Box {
+    fn build_top_bar(&self) -> gtk::CenterBox {
         let header = gtk::CenterBox::new();
         header.add_css_class("app-header");
 
