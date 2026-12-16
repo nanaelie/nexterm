@@ -242,6 +242,23 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState, terminals: &
 
     let appearance = settings_category("Appearance");
     add_setting_row(&appearance, "Theme", &theme_combo);
+    let background_color = gtk::Entry::new();
+    background_color.set_text(&state.theme.borrow().terminal_background);
+    let foreground_color = gtk::Entry::new();
+    foreground_color.set_text(&state.theme.borrow().terminal_foreground);
+    let cursor_color = gtk::Entry::new();
+    cursor_color.set_text(&state.theme.borrow().cursor);
+    let selection_color = gtk::Entry::new();
+    selection_color.set_text(&state.theme.borrow().selection);
+    for entry in [&background_color, &foreground_color, &cursor_color, &selection_color] {
+        entry.set_width_chars(10);
+        entry.set_max_width_chars(12);
+    }
+    add_setting_row(&appearance, "Terminal background", &background_color);
+    add_setting_row(&appearance, "Terminal foreground", &foreground_color);
+    add_setting_row(&appearance, "Cursor", &cursor_color);
+    add_setting_row(&appearance, "Selection", &selection_color);
+
     let export_theme = gtk::Button::with_label("Export Current Theme");
     export_theme.set_tooltip_text(Some("Save a reusable TOML theme in ~/.config/nexterm/themes"));
     add_setting_row(&appearance, "Custom theme", &export_theme);
@@ -348,6 +365,78 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState, terminals: &
     footer.append(&defaults);
     footer.append(&save);
     root.append(&footer);
+
+    let state_live = state.clone();
+    let terminals_live = terminals.clone();
+    background_color.connect_changed(move |entry| {
+        let value = entry.text().to_string();
+        if gtk::gdk::RGBA::parse(&value).is_ok() {
+            {
+                let mut theme = state_live.theme.borrow_mut();
+                theme.background = value.clone();
+                theme.terminal_background = value.clone();
+            }
+            state_live.config.borrow_mut().colors.background = value;
+            state_live.theme.borrow().apply();
+            apply_terminal_preferences(&terminals_live, &state_live);
+            if let Err(error) = crate::config::save(&state_live.config.borrow()) {
+                eprintln!("NEXTERM: could not save configuration: {error}");
+            }
+        }
+    });
+
+    let state_live = state.clone();
+    let terminals_live = terminals.clone();
+    foreground_color.connect_changed(move |entry| {
+        let value = entry.text().to_string();
+        if gtk::gdk::RGBA::parse(&value).is_ok() {
+            {
+                let mut theme = state_live.theme.borrow_mut();
+                theme.foreground = value.clone();
+                theme.terminal_foreground = value.clone();
+            }
+            state_live.config.borrow_mut().colors.foreground = value;
+            state_live.theme.borrow().apply();
+            apply_terminal_preferences(&terminals_live, &state_live);
+            if let Err(error) = crate::config::save(&state_live.config.borrow()) {
+                eprintln!("NEXTERM: could not save configuration: {error}");
+            }
+        }
+    });
+
+    let state_live = state.clone();
+    let terminals_live = terminals.clone();
+    cursor_color.connect_changed(move |entry| {
+        let value = entry.text().to_string();
+        if gtk::gdk::RGBA::parse(&value).is_ok() {
+            {
+                let mut theme = state_live.theme.borrow_mut();
+                theme.cursor = value.clone();
+            }
+            state_live.config.borrow_mut().colors.cursor = value;
+            apply_terminal_preferences(&terminals_live, &state_live);
+            if let Err(error) = crate::config::save(&state_live.config.borrow()) {
+                eprintln!("NEXTERM: could not save configuration: {error}");
+            }
+        }
+    });
+
+    let state_live = state.clone();
+    let terminals_live = terminals.clone();
+    selection_color.connect_changed(move |entry| {
+        let value = entry.text().to_string();
+        if gtk::gdk::RGBA::parse(&value).is_ok() {
+            {
+                let mut theme = state_live.theme.borrow_mut();
+                theme.selection = value.clone();
+            }
+            state_live.config.borrow_mut().colors.selection = value;
+            apply_terminal_preferences(&terminals_live, &state_live);
+            if let Err(error) = crate::config::save(&state_live.config.borrow()) {
+                eprintln!("NEXTERM: could not save configuration: {error}");
+            }
+        }
+    });
 
     let state_live = state.clone();
     let terminals_live = terminals.clone();
