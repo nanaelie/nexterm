@@ -546,6 +546,7 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState, terminals: &
 
     let state_defaults = state.clone();
     let window_defaults = window.clone();
+    let terminals_defaults = terminals.clone();
     defaults.connect_clicked(move |_| {
         let config = AppConfig::default();
         if let Err(error) = crate::config::save(&config) {
@@ -556,6 +557,7 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState, terminals: &
         theme.apply();
         state_defaults.config.replace(config);
         state_defaults.theme.replace(theme);
+        apply_terminal_preferences(&terminals_defaults, &state_defaults);
         window_defaults.close();
     });
 
