@@ -137,7 +137,7 @@ popover modelbutton:disabled { color: @muted; }
     color: @fg;
 }
 .terminal-page vte-terminal { padding: @paddingpx; }
-.terminal-page scrollbar { background: @terminal; border: none; }
+.terminal-page scrollbar { background: transparent; border: none; }
 scrollbar slider { background: @border; min-width: 5px; min-height: 24px; }
 scrollbar slider:hover { background: @muted; }
 ";
