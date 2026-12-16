@@ -315,7 +315,13 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState, terminals: &
                             if let Err(error) = crate::config::save(&config) {
                                 eprintln!("NEXTERM: could not apply imported configuration: {error}");
                             } else {
-                                let theme = Theme::by_name(&config.theme).unwrap_or_else(crate::themes::cybersecurity);
+                                let mut theme = Theme::by_name(&config.theme).unwrap_or_else(crate::themes::cybersecurity);
+                                theme.background = config.colors.background.clone();
+                                theme.terminal_background = config.colors.background.clone();
+                                theme.foreground = config.colors.foreground.clone();
+                                theme.terminal_foreground = config.colors.foreground.clone();
+                                theme.cursor = config.colors.cursor.clone();
+                                theme.selection = config.colors.selection.clone();
                                 theme.apply();
                                 state.config.replace(config);
                                 state.theme.replace(theme);
