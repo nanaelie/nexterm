@@ -1,17 +1,13 @@
-use gtk4 as gtk;
-use gtk::prelude::*;
-
 mod app;
 mod config;
+mod dialogs;
+mod preferences;
+mod shortcuts;
+mod tabs;
 mod terminal;
 mod themes;
+mod window;
 
-fn main() -> gtk::glib::ExitCode {
-    let application = gtk::Application::builder()
-        .application_id("io.nexterm.Terminal")
-        .build();
-
-    application.connect_activate(app::build);
-
-    application.run()
+fn main() -> gtk4::glib::ExitCode {
+    app::run()
 }
