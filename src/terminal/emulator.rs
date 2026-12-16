@@ -1,116 +1,116 @@
-use gtk4::pango::FontDescription;
-use gtk4::prelude::*;
-use vte4::prelude::*;
-use vte4::Terminal;
-use std::path::Path;
+//! Creation and styling of VTE widgets.
 
-use crate::config::AppConfig;
+use gtk4::{gdk, gio, glib, pango};
+use std::path::Path;
+use vte4::prelude::*;
+
+use crate::config::{AppConfig, home_dir, user_shell};
 use crate::themes::Theme;
 
-pub fn create(config: &AppConfig, theme: &Theme) -> Terminal {
-    let terminal = Terminal::new();
+pub fn create(config: &AppConfig, theme: &Theme) -> vte4::Terminal {
+    let terminal = vte4::Terminal::new();
+    terminal.set_hexpand(true);
+    terminal.set_vexpand(true);
+    terminal.set_mouse_autohide(true);
+    apply_preferences(&terminal, config, theme);
+    terminal
+}
 
-    apply_theme(&terminal, theme);
-    apply_font(&terminal, config);
-    terminal.set_scrollback_lines(config.terminal.scrollback_limit);
-    terminal.set_audible_bell(config.terminal.bell == "audible");
-    terminal.set_margin_start(config.terminal.padding);
-    terminal.set_margin_end(config.terminal.padding);
-    terminal.set_margin_top(config.terminal.padding);
-    terminal.set_margin_bottom(config.terminal.padding);
-    terminal.set_cursor_blink_mode(if config.terminal.cursor_blinking {
+/// Applies everything that can change on a running terminal.
+pub fn apply_preferences(terminal: &vte4::Terminal, config: &AppConfig, theme: &Theme) {
+    let foreground = rgba(&theme.terminal_foreground);
+    let background = rgba(&theme.terminal_background);
+    let palette: Vec<gdk::RGBA> = theme.ansi.iter().map(|color| rgba(color)).collect();
+    let palette: Vec<&gdk::RGBA> = palette.iter().collect();
+    terminal.set_colors(Some(&foreground), Some(&background), &palette);
+    terminal.set_color_cursor(Some(&rgba(&theme.cursor)));
+    terminal.set_color_highlight(Some(&rgba(&theme.selection)));
+
+    let mut font = pango::FontDescription::new();
+    font.set_family(&config.typography.font_family);
+    font.set_size(i32::from(config.typography.font_size) * pango::SCALE);
+    terminal.set_font(Some(&font));
+    terminal.set_cell_height_scale(config.typography.line_spacing);
+
+    let preferences = &config.terminal;
+    terminal.set_scrollback_lines(preferences.scrollback_limit);
+    terminal.set_audible_bell(preferences.bell == "audible");
+    terminal.set_scroll_on_output(preferences.scroll_on_output);
+    terminal.set_scroll_on_keystroke(true);
+    terminal.set_bold_is_bright(preferences.bold_is_bright);
+    terminal.set_cursor_blink_mode(if preferences.cursor_blinking {
         vte4::CursorBlinkMode::On
     } else {
         vte4::CursorBlinkMode::Off
     });
-    terminal.set_cursor_shape(match config.terminal.cursor_shape.as_str() {
+    terminal.set_cursor_shape(match preferences.cursor_shape.as_str() {
         "ibeam" => vte4::CursorShape::Ibeam,
         "underline" => vte4::CursorShape::Underline,
         _ => vte4::CursorShape::Block,
     });
-    terminal.set_hexpand(true);
-    terminal.set_vexpand(true);
+}
 
+/// Starts the configured shell. `done` receives the child PID or the error.
+pub fn spawn(
+    terminal: &vte4::Terminal,
+    config: &AppConfig,
+    directory: Option<&Path>,
+    done: impl FnOnce(Result<glib::Pid, glib::Error>) + 'static,
+) {
     let shell = safe_shell(&config.terminal.default_shell);
-    let argv = [shell.as_str(), "-l"];
-    let working_directory = safe_start_directory(&config.terminal.startup_directory);
-
+    if shell != config.terminal.default_shell {
+        print_notice(
+            terminal,
+            &format!(
+                "Shell {} is unavailable, using {shell}.",
+                config.terminal.default_shell
+            ),
+        );
+    }
+    let wanted = directory.unwrap_or_else(|| Path::new(&config.terminal.startup_directory));
+    let directory = if wanted.is_dir() {
+        wanted.to_path_buf()
+    } else {
+        print_notice(
+            terminal,
+            &format!("Directory {} is unavailable.", wanted.display()),
+        );
+        home_dir()
+    };
+    let mut argv = vec![shell.as_str()];
+    if config.terminal.login_shell {
+        argv.push("-l");
+    }
     terminal.spawn_async(
         vte4::PtyFlags::DEFAULT,
-        Some(working_directory.as_str()),
+        directory.to_str(),
         &argv,
         &[],
-        gtk4::glib::SpawnFlags::DEFAULT,
+        glib::SpawnFlags::DEFAULT,
         || {},
         -1,
-        None::<&gtk4::gio::Cancellable>,
-        |result| {
-            if let Err(error) = result {
-                eprintln!("NEXTERM: could not start shell: {error}");
-            }
-        },
+        None::<&gio::Cancellable>,
+        done,
     );
+}
 
-    terminal
+/// Writes a NEXTERM message into the terminal output, in the warning color.
+pub fn print_notice(terminal: &vte4::Terminal, message: &str) {
+    let message = message.replace(|c: char| c.is_control(), " ");
+    terminal.feed(format!("\r\n\x1b[33m[nexterm] {message}\x1b[0m\r\n").as_bytes());
 }
 
 fn safe_shell(configured: &str) -> String {
     if Path::new(configured).is_file() {
-        return configured.to_string();
-    }
-    if let Ok(shell) = std::env::var("SHELL") {
-        if Path::new(&shell).is_file() {
-            return shell;
-        }
-    }
-    "/bin/bash".to_string()
-}
-
-fn safe_start_directory(configured: &str) -> String {
-    let path = Path::new(configured);
-    if path.is_dir() {
-        configured.to_string()
+        configured.into()
     } else {
-        dirs::home_dir()
-            .unwrap_or_else(|| "/".into())
-            .to_string_lossy()
-            .into_owned()
+        user_shell()
     }
 }
 
-pub fn apply_theme(terminal: &Terminal, theme: &Theme) {
-    let foreground = parse_rgba(&theme.terminal_foreground, 215.0 / 255.0, 229.0 / 255.0, 220.0 / 255.0);
-    let background = parse_rgba(&theme.terminal_background, 8.0 / 255.0, 13.0 / 255.0, 10.0 / 255.0);
-    let cursor = parse_rgba(&theme.cursor, 0.0, 1.0, 0.624);
-    let selection = parse_rgba(&theme.selection, 36.0 / 255.0, 83.0 / 255.0, 57.0 / 255.0);
-    let palette: Vec<gtk4::gdk::RGBA> = theme
-        .ansi
-        .iter()
-        .map(|color| gtk4::gdk::RGBA::parse(color).unwrap_or_else(|_| gtk4::gdk::RGBA::new(0.0, 0.0, 0.0, 1.0)))
-        .collect();
-    let palette_refs: Vec<&gtk4::gdk::RGBA> = palette.iter().collect();
-    terminal.set_colors(Some(&foreground), Some(&background), palette_refs.as_slice());
-    terminal.set_color_cursor(Some(&cursor));
-    terminal.set_color_highlight(Some(&selection));
-}
-
-pub fn apply_font(terminal: &Terminal, config: &AppConfig) {
-    let font = FontDescription::from_string(&format!(
-        "{} {}",
-        config.typography.font_family, config.typography.font_size
-    ));
-    terminal.set_font(Some(&font));
-}
-
-pub fn adjust_font(terminal: &Terminal, config: &mut AppConfig, delta: i16) {
-    let new_size = (config.typography.font_size as i16 + delta).clamp(6, 72);
-    config.typography.font_size = new_size as u16;
-    apply_font(terminal, config);
-}
-
-fn parse_rgba(color: &str, r: f32, g: f32, b: f32) -> gtk4::gdk::RGBA {
-    gtk4::gdk::RGBA::parse(color)
-        .unwrap_or_else(|_| gtk4::gdk::RGBA::new(r, g, b, 1.0))
+fn rgba(color: &str) -> gdk::RGBA {
+    // Colors are validated when loaded; black is only a last resort.
+    gdk::RGBA::parse(color).unwrap_or(gdk::RGBA::BLACK)
 }
 
 #[cfg(test)]
@@ -118,13 +118,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn missing_shell_falls_back_to_bash_or_environment() {
-        assert!(!safe_shell("/definitely/missing/nexterm-shell").is_empty());
-    }
-
-    #[test]
-    fn missing_directory_falls_back_to_a_directory() {
-        let fallback = safe_start_directory("/definitely/missing/nexterm");
-        assert!(Path::new(&fallback).is_dir());
+    fn missing_shell_falls_back_to_an_existing_one() {
+        let shell = safe_shell("/definitely/missing/nexterm-shell");
+        assert!(Path::new(&shell).is_file());
     }
 }
