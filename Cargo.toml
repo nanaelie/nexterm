@@ -9,3 +9,17 @@ gtk4 = { version = "0.11.5", features = ["v4_10"] }
 serde = { version = "1.0.230", features = ["derive"] }
 toml = "1.2.3"
 vte4 = "0.10.0"
+
+[package.metadata.deb]
+maintainer = "NEXTERM contributors"
+copyright = "2026, NEXTERM contributors"
+license-file = ["LICENSE", "4"]
+depends = "$auto"
+section = "utils"
+priority = "optional"
+assets = [
+    ["target/release/nexterm", "usr/bin/nexterm", "755"],
+    ["data/io.nexterm.Terminal.desktop", "usr/share/applications/io.nexterm.Terminal.desktop", "644"],
+    ["data/io.nexterm.Terminal.svg", "usr/share/icons/hicolor/scalable/apps/io.nexterm.Terminal.svg", "644"],
+    ["data/io.nexterm.Terminal.metainfo.xml", "usr/share/metainfo/io.nexterm.Terminal.metainfo.xml", "644"],
+]

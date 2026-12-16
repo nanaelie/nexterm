@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.nexterm.Terminal</id>
+  <name>NEXTERM</name>
+  <summary>Modern native Linux terminal emulator</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>NEXTERM is a GTK4 and VTE4 terminal emulator for developers and system administrators.</p>
+  </description>
+  <launchable type="desktop-id">io.nexterm.Terminal.desktop</launchable>
+  <provides><binary>nexterm</binary></provides>
+  <releases><release version="1.0.0" date="2026-12-16"/></releases>
+</component>

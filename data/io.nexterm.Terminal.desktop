@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=NEXTERM
+Comment=Modern GTK4 terminal emulator
+Exec=nexterm
+Icon=io.nexterm.Terminal
+Terminal=false
+Type=Application
+Categories=System;TerminalEmulator;
+Keywords=terminal;shell;console;command;
+StartupNotify=true
