@@ -3,7 +3,7 @@
 use gtk4 as gtk;
 use gtk4::prelude::*;
 use gtk4::{gio, glib};
-use std::cell::{Cell, OnceCell, RefCell};
+use std::cell::{OnceCell, RefCell};
 use std::rc::Rc;
 use vte4::prelude::*;
 
@@ -20,7 +20,6 @@ pub struct TerminalWindow {
     notebook: gtk::Notebook,
     search: OnceCell<Rc<SearchBar>>,
     tabs: RefCell<Vec<Rc<Tab>>>,
-    next_number: Cell<usize>,
 }
 
 fn bar_button(icon: &str, tooltip: &str, action: Option<&str>) -> gtk::Button {
@@ -60,10 +59,9 @@ impl TerminalWindow {
             notebook: notebook.clone(),
             search: OnceCell::new(),
             tabs: RefCell::default(),
-            next_number: Cell::new(1),
         });
 
-        this.build_top_bar();
+        let header = this.build_top_bar();
         let weak = Rc::downgrade(&this);
         let search = SearchBar::new(move || {
             weak.upgrade()
@@ -71,6 +69,7 @@ impl TerminalWindow {
                 .map(|tab| tab.terminal.clone())
         });
         let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        root.append(&header);
         root.append(&notebook);
         root.append(&search.widget);
         window.set_child(Some(&root));
@@ -111,55 +110,34 @@ impl TerminalWindow {
         this
     }
 
-    fn build_top_bar(&self) {
+    fn build_top_bar(&self) -> gtk::Box {
+        let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        header.add_css_class("app-header");
+
         let brand = gtk::Label::new(Some("NEXTERM"));
         brand.add_css_class("brand");
-        let handle = gtk::WindowHandle::new();
-        handle.set_child(Some(&brand));
-        self.notebook
-            .set_action_widget(&handle, gtk::PackType::Start);
+        let brand_handle = gtk::WindowHandle::new();
+        brand_handle.set_child(Some(&brand));
+        header.append(&brand_handle);
+
+        let drag = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        drag.set_hexpand(true);
+        let drag_handle = gtk::WindowHandle::new();
+        drag_handle.set_hexpand(true);
+        drag_handle.set_child(Some(&drag));
+        header.append(&drag_handle);
 
         let controls = gtk::Box::new(gtk::Orientation::Horizontal, 1);
-        controls.append(&bar_button(
-            "list-add-symbolic",
-            "New terminal",
-            Some("win.new-tab"),
-        ));
-        // Empty space that can always be used to drag the window.
-        let drag = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        drag.set_size_request(48, -1);
-        let drag_handle = gtk::WindowHandle::new();
-        drag_handle.set_child(Some(&drag));
-        controls.append(&drag_handle);
-        controls.append(&bar_button(
-            "edit-find-symbolic",
-            "Search",
-            Some("win.search"),
-        ));
-        controls.append(&bar_button(
-            "emblem-system-symbolic",
-            "Settings",
-            Some("win.settings"),
-        ));
-        controls.append(&bar_button(
-            "window-minimize-symbolic",
-            "Minimize",
-            Some("window.minimize"),
-        ));
-        controls.append(&bar_button(
-            "window-maximize-symbolic",
-            "Maximize",
-            Some("window.toggle-maximized"),
-        ));
-        let close = bar_button(
-            "window-close-symbolic",
-            "Close window",
-            Some("window.close"),
-        );
+        controls.add_css_class("header-controls");
+        controls.append(&bar_button("list-add-symbolic", "New terminal", Some("win.new-tab")));
+        controls.append(&bar_button("emblem-system-symbolic", "Settings", Some("win.settings")));
+        controls.append(&bar_button("window-minimize-symbolic", "Minimize", Some("window.minimize")));
+        controls.append(&bar_button("window-maximize-symbolic", "Maximize", Some("window.toggle-maximized")));
+        let close = bar_button("window-close-symbolic", "Close window", Some("window.close"));
         close.add_css_class("window-close");
         controls.append(&close);
-        self.notebook
-            .set_action_widget(&controls, gtk::PackType::End);
+        header.append(&controls);
+        header
     }
 
     fn add_action(self: &Rc<Self>, name: &str, run: impl Fn(&Rc<Self>) + 'static) {
@@ -301,20 +279,25 @@ impl TerminalWindow {
 
     pub fn add_tab(self: &Rc<Self>) {
         let config = self.context.config.borrow().clone();
+        let tabs = self.tabs.borrow();
+        let mut number = tabs.len() + 1;
+        while tabs.iter().any(|tab| tab.number == number) {
+            number += 1;
+        }
+        drop(tabs);
         let directory = (config.behavior.new_terminal_directory == "current")
             .then(|| self.current_tab())
             .flatten()
             .and_then(|tab| tab.shell())
             .and_then(process::working_directory);
         let terminal = emulator::create(&config, &self.context.theme.borrow());
-        let number = self.next_number.get();
-        self.next_number.set(number + 1);
         let tab = Rc::new(Tab::new(number, terminal.clone()));
         self.tabs.borrow_mut().push(tab.clone());
         self.connect_tab(&tab);
 
         let page = self.notebook.append_page(&tab.page, Some(&tab.header));
         self.notebook.set_tab_reorderable(&tab.page, true);
+        self.notebook.set_show_tabs(self.notebook.n_pages() > 1);
         self.notebook.set_current_page(Some(page));
 
         let weak = Rc::downgrade(&tab);
@@ -432,6 +415,7 @@ impl TerminalWindow {
             .borrow_mut()
             .retain(|other| !Rc::ptr_eq(other, tab));
         self.notebook.remove_page(Some(page));
+        self.notebook.set_show_tabs(self.notebook.n_pages() > 1);
         if self.notebook.n_pages() == 0 {
             if self.context.config.borrow().behavior.close_last_tab == "close" {
                 self.window.close();
