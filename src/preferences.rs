@@ -43,7 +43,7 @@ impl Page {
 
 pub fn show(parent: &gtk::ApplicationWindow, context: &Rc<Context>) {
     let window = gtk::Window::builder()
-        .title("NEXTERM Settings")
+        .title("Settings")
         .default_width(500)
         .default_height(460)
         .transient_for(parent)

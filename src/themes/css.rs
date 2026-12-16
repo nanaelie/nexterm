@@ -94,9 +94,8 @@ notebook > header > tabs > tab:checked { background: @secondary; color: @fg; box
     background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
     background-size: 20px 20px;
     color: @fg;
-    border-bottom: 1px solid @border;
     padding: 6px 10px;
-    min-height: 38px;
+    min-height: 30px;
 }
  .header-section { color: @muted; font-size: smaller; letter-spacing: 1px; }
 .header-title { color: @fg; font-size: 0.95em; font-weight: 600; letter-spacing: 0.5px; }
@@ -111,7 +110,7 @@ button { background: @secondary; color: @fg; border: 1px solid @border; border-r
 button:hover { border-color: @accent; }
 button:disabled { color: @muted; }
 button.flat, button.tab-close { background: transparent; border-color: transparent; color: @muted; min-width: 22px; padding: 1px 4px; }
-button.settings-close { min-width: 30px; min-height: 30px; padding: 0; }
+button.settings-close { min-width: 30px; padding: 0; }
 button.flat:hover, button.flat:checked { background: @secondary; color: @accent; border-color: transparent; }
 button.tab-close { min-height: 18px; min-width: 18px; padding: 0; }
 button.tab-close:hover, button.window-close:hover { background: alpha(#ff4d6d, 0.18); color: #ff4d6d; border-color: transparent; }
@@ -140,9 +139,10 @@ popover modelbutton:disabled { color: @muted; }
     padding: 3px 6px;
 }
 .terminal-page {
-    background-color: @terminal;
+    background-color: @bg;
     background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
     background-size: 20px 20px;
+    color: @fg;
 }
 .terminal-page vte-terminal { padding: @paddingpx; }
 .terminal-page scrollbar { background: @terminal; border: none; }
