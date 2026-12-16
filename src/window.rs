@@ -111,15 +111,21 @@ impl TerminalWindow {
         this
     }
 
-    fn build_top_bar(&self) -> gtk::CenterBox {
-        let header = gtk::CenterBox::new();
+    fn build_top_bar(&self) -> gtk::Box {
+        let header = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         header.add_css_class("app-header");
 
         let title = gtk::Label::new(Some("NEXTERM"));
         title.add_css_class("brand");
-        let title_handle = gtk::WindowHandle::new();
-        title_handle.set_child(Some(&title));
-        header.set_center_widget(Some(&title_handle));
+
+        let title_area = gtk::CenterBox::new();
+        title_area.set_hexpand(true);
+        title_area.set_center_widget(Some(&title));
+
+        let drag_handle = gtk::WindowHandle::new();
+        drag_handle.set_hexpand(true);
+        drag_handle.set_child(Some(&title_area));
+        header.append(&drag_handle);
 
         let controls = gtk::Box::new(gtk::Orientation::Horizontal, 1);
         controls.add_css_class("header-controls");
@@ -138,7 +144,7 @@ impl TerminalWindow {
         let close = bar_button("window-close-symbolic", "Close window", Some("window.close"));
         close.add_css_class("window-close");
         controls.append(&close);
-        header.set_end_widget(Some(&controls));
+        header.append(&controls);
         header
     }
 
