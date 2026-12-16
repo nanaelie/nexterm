@@ -130,6 +130,18 @@ fn current_terminal(notebook: &gtk::Notebook) -> Option<vte4::Terminal> {
         .and_then(|page| page.downcast::<vte4::Terminal>().ok())
 }
 
+fn apply_terminal_preferences(notebook: &gtk::Notebook, state: &AppState) {
+    let config = state.config.borrow();
+    let theme = state.theme.borrow();
+    for index in 0..notebook.n_pages() {
+        if let Some(terminal) = notebook.nth_page(Some(index)).and_then(|page| page.downcast::<vte4::Terminal>().ok()) {
+            emulator::apply_theme(&terminal, &theme);
+            emulator::apply_font(&terminal, &config);
+            terminal.set_scrollback_lines(config.terminal.scrollback_limit);
+        }
+    }
+}
+
 fn add_terminal_context_menu(terminal: &vte4::Terminal) {
     let popover = gtk::Popover::new();
     popover.set_parent(terminal);
@@ -270,6 +282,58 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState, terminals: &
     footer.append(&defaults);
     footer.append(&save);
     root.append(&footer);
+
+    let state_live = state.clone();
+    let terminals_live = terminals.clone();
+    theme_combo.connect_changed(move |combo| {
+        if let Some(name) = combo.active_text() {
+            if let Some(theme) = Theme::by_name(name.as_str()) {
+                state_live.config.borrow_mut().theme = name.to_string();
+                state_live.theme.replace(theme.clone());
+                theme.apply();
+                apply_terminal_preferences(&terminals_live, &state_live);
+                if let Err(error) = crate::config::save(&state_live.config.borrow()) {
+                    eprintln!("NEXTERM: could not save configuration: {error}");
+                }
+            }
+        }
+    });
+
+    let state_live = state.clone();
+    let terminals_live = terminals.clone();
+    let font_combo_live = font_combo.clone();
+    font_combo.connect_changed(move |_| {
+        if let Some(family) = font_combo_live.active_id() {
+            state_live.config.borrow_mut().typography.font_family = family.to_string();
+            apply_terminal_preferences(&terminals_live, &state_live);
+            if let Err(error) = crate::config::save(&state_live.config.borrow()) {
+                eprintln!("NEXTERM: could not save configuration: {error}");
+            }
+        }
+    });
+
+    let state_live = state.clone();
+    let terminals_live = terminals.clone();
+    size_spin.connect_value_changed(move |spin| {
+        state_live.config.borrow_mut().typography.font_size = spin.value() as u16;
+        apply_terminal_preferences(&terminals_live, &state_live);
+        if let Err(error) = crate::config::save(&state_live.config.borrow()) {
+            eprintln!("NEXTERM: could not save configuration: {error}");
+        }
+    });
+
+    let state_live = state.clone();
+    scrollback.connect_value_changed(move |spin| {
+        state_live.config.borrow_mut().terminal.scrollback_limit = spin.value() as i64;
+        for index in 0..terminals.n_pages() {
+            if let Some(terminal) = terminals.nth_page(Some(index)).and_then(|page| page.downcast::<vte4::Terminal>().ok()) {
+                terminal.set_scrollback_lines(spin.value() as i64);
+            }
+        }
+        if let Err(error) = crate::config::save(&state_live.config.borrow()) {
+            eprintln!("NEXTERM: could not save configuration: {error}");
+        }
+    });
 
     let state_save = state.clone();
     let theme_combo_save = theme_combo.clone();
