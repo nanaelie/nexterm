@@ -3,6 +3,11 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io;
 use std::path::PathBuf;
+use std::cell::RefCell;
+
+thread_local! {
+    static ACTIVE_PROVIDER: RefCell<Option<gtk::CssProvider>> = const { RefCell::new(None) };
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Theme {
@@ -24,15 +29,15 @@ impl Theme {
         format!(
             r"
             window, dialog {{ background: {bg}; color: {fg}; }}
-            headerbar {{ background: {bg}; color: {fg}; border: none; box-shadow: none; min-height: 52px; padding: 0 12px; }}
+            headerbar {{ background: {bg}; color: {fg}; border: none; box-shadow: none; min-height: 38px; padding: 0 8px; }}
             headerbar:backdrop {{ background: {bg}; }}
-            .brand {{ color: {accent}; font-size: 17px; font-weight: bold; letter-spacing: 2px; }}
+            .brand {{ color: {accent}; font-size: 14px; font-weight: bold; letter-spacing: 1.5px; }}
             .subtitle {{ color: {fg}; opacity: 0.55; font-size: 10px; letter-spacing: 1px; }}
-            .header-button {{ background: transparent; color: {accent}; border: none; border-radius: 6px; padding: 7px 12px; box-shadow: none; }}
+            .header-button {{ background: transparent; color: {accent}; border: none; border-radius: 6px; padding: 4px 8px; box-shadow: none; }}
             .header-button:hover {{ background: {secondary}; }}
             notebook, notebook > stack {{ background: {bg}; border: none; }}
             notebook > header {{ background: {bg}; border-bottom: 1px solid {border}; }}
-            notebook tab {{ background: {bg}; color: {fg}; padding: 9px 12px 9px 18px; border: none; }}
+            notebook tab {{ background: {bg}; color: {fg}; padding: 5px 8px; border: none; }}
             notebook tab:checked {{ background: {secondary}; color: {accent}; box-shadow: inset 0 -2px {accent}; }}
             .tab-close {{ background: transparent; color: {fg}; border: none; border-radius: 4px; padding: 0 5px; min-width: 20px; min-height: 20px; box-shadow: none; }}
             .tab-close:hover {{ background: #382020; color: #ff5555; }}
@@ -52,11 +57,17 @@ impl Theme {
         let provider = gtk::CssProvider::new();
         provider.load_from_data(&self.css());
         if let Some(display) = gtk::gdk::Display::default() {
-            gtk::style_context_add_provider_for_display(
-                &display,
-                &provider,
-                gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
-            );
+            ACTIVE_PROVIDER.with(|active| {
+                if let Some(previous) = active.borrow_mut().take() {
+                    gtk::style_context_remove_provider_for_display(&display, &previous);
+                }
+                gtk::style_context_add_provider_for_display(
+                    &display,
+                    &provider,
+                    gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+                );
+                active.replace(Some(provider));
+            });
         }
     }
 
@@ -110,19 +121,6 @@ pub fn builtins() -> Vec<Theme> {
             cursor: "#88c0d0".into(),
             selection: "#434c5e".into(),
             ansi: ansi_palette("#3b4252", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0"),
-        },
-        Theme {
-            name: "Light".into(),
-            background: "#f7f9f8".into(),
-            secondary: "#e9efec".into(),
-            foreground: "#1d2822".into(),
-            accent: "#007a4d".into(),
-            border: "#c7d2cb".into(),
-            terminal_background: "#ffffff".into(),
-            terminal_foreground: "#1d2822".into(),
-            cursor: "#007a4d".into(),
-            selection: "#bcdcca".into(),
-            ansi: ansi_palette("#1d2822", "#b42318", "#198754", "#8a6d00", "#0969da", "#8250df", "#0f7c82", "#ffffff"),
         },
     ]
 }
