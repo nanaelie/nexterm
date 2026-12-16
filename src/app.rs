@@ -274,6 +274,77 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState, terminals: &
     notebook.append_page(&terminal, Some(&gtk::Label::new(Some("Terminal"))));
     notebook.append_page(&behavior, Some(&gtk::Label::new(Some("Behavior"))));
 
+    let configuration = settings_category("Configuration");
+    let import_button = gtk::Button::with_label("Import configuration…");
+    let export_button = gtk::Button::with_label("Export configuration…");
+    add_setting_row(&configuration, "Import", &import_button);
+    add_setting_row(&configuration, "Export", &export_button);
+    notebook.append_page(&configuration, Some(&gtk::Label::new(Some("Configuration"))));
+
+    let window_import = window.clone();
+    let state_import = state.clone();
+    let terminals_import = terminals.clone();
+    import_button.connect_clicked(move |_| {
+        let chooser = gtk::FileChooserNative::new(
+            Some("Import NEXTERM configuration"),
+            Some(&window_import),
+            gtk::FileChooserAction::Open,
+            Some("Import"),
+            Some("Cancel"),
+        );
+        let state = state_import.clone();
+        let terminals = terminals_import.clone();
+        let window = window_import.clone();
+        chooser.connect_response(move |chooser, response| {
+            if response == gtk::ResponseType::Accept {
+                if let Some(path) = chooser.file().and_then(|file| file.path()) {
+                    match crate::config::load_from_path(&path) {
+                        Ok(config) => {
+                            if let Err(error) = crate::config::save(&config) {
+                                eprintln!("NEXTERM: could not apply imported configuration: {error}");
+                            } else {
+                                let theme = Theme::by_name(&config.theme).unwrap_or_else(crate::themes::cybersecurity);
+                                theme.apply();
+                                state.config.replace(config);
+                                state.theme.replace(theme);
+                                apply_terminal_preferences(&terminals, &state);
+                                window.close();
+                            }
+                        }
+                        Err(error) => eprintln!("NEXTERM: invalid configuration file: {error}"),
+                    }
+                }
+            }
+            chooser.destroy();
+        });
+        chooser.show();
+    });
+
+    let window_export = window.clone();
+    let state_export = state.clone();
+    export_button.connect_clicked(move |_| {
+        let chooser = gtk::FileChooserNative::new(
+            Some("Export NEXTERM configuration"),
+            Some(&window_export),
+            gtk::FileChooserAction::Save,
+            Some("Export"),
+            Some("Cancel"),
+        );
+        chooser.set_current_name("nexterm-config.toml");
+        let state = state_export.clone();
+        chooser.connect_response(move |chooser, response| {
+            if response == gtk::ResponseType::Accept {
+                if let Some(path) = chooser.file().and_then(|file| file.path()) {
+                    if let Err(error) = crate::config::export_to_path(&state.config.borrow(), &path) {
+                        eprintln!("NEXTERM: could not export configuration: {error}");
+                    }
+                }
+            }
+            chooser.destroy();
+        });
+        chooser.show();
+    });
+
     let footer = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     footer.set_halign(gtk::Align::End);
     let defaults = gtk::Button::with_label("Restore Defaults");
