@@ -164,20 +164,20 @@ fn add_terminal_context_menu(terminal: &vte4::Terminal) {
     terminal.add_controller(gesture);
 }
 
-fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState) {
+fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState, terminals: &gtk::Notebook) {
     let window = gtk::Window::builder()
         .title("NEXTERM Settings")
-        .default_width(620)
-        .default_height(520)
+        .default_width(560)
+        .default_height(440)
         .transient_for(parent)
         .modal(true)
         .build();
 
-    let root = gtk::Box::new(gtk::Orientation::Vertical, 12);
-    root.set_margin_top(20);
-    root.set_margin_bottom(20);
-    root.set_margin_start(20);
-    root.set_margin_end(20);
+    let root = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    root.set_margin_top(10);
+    root.set_margin_bottom(10);
+    root.set_margin_start(12);
+    root.set_margin_end(12);
 
     let title = gtk::Label::new(Some("SETTINGS"));
     title.add_css_class("brand");
@@ -204,8 +204,11 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState) {
         .unwrap_or(0);
     theme_combo.set_active(Some(active_index as u32));
 
-    let font_entry = gtk::Entry::new();
-    font_entry.set_text(&state.config.borrow().typography.font_family);
+    let font_combo = gtk::ComboBoxText::new();
+    for family in ["Monospace", "DejaVu Sans Mono", "Liberation Mono", "Ubuntu Mono", "Fira Code", "JetBrains Mono", "Cascadia Code"] {
+        font_combo.append(Some(family), family);
+    }
+    font_combo.set_active_id(Some(&state.config.borrow().typography.font_family));
 
     let size_spin = gtk::SpinButton::with_range(6.0, 72.0, 1.0);
     size_spin.set_value(state.config.borrow().typography.font_size as f64);
@@ -243,7 +246,7 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState) {
     });
 
     let typography = settings_category("Typography");
-    add_setting_row(&typography, "Font family", &font_entry);
+    add_setting_row(&typography, "Font family", &font_combo);
     add_setting_row(&typography, "Font size", &size_spin);
 
     let terminal = settings_category("Terminal");
@@ -270,7 +273,7 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState) {
 
     let state_save = state.clone();
     let theme_combo_save = theme_combo.clone();
-    let font_entry_save = font_entry.clone();
+    let font_combo_save = font_combo.clone();
     let size_spin_save = size_spin.clone();
     let shell_combo_save = shell_combo.clone();
     let startup_entry_save = startup_entry.clone();
@@ -286,7 +289,7 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState) {
                 theme.apply();
             }
         }
-        config.typography.font_family = font_entry_save.text().to_string();
+        if let Some(family) = font_combo_save.active_id() { config.typography.font_family = family.to_string(); }
         config.typography.font_size = size_spin_save.value() as u16;
         if let Some(path) = shell_combo_save.active_id() {
             config.terminal.default_shell = path.to_string();
@@ -321,11 +324,11 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState) {
 }
 
 fn settings_category(name: &str) -> gtk::Box {
-    let category = gtk::Box::new(gtk::Orientation::Vertical, 10);
-    category.set_margin_top(16);
-    category.set_margin_bottom(16);
-    category.set_margin_start(16);
-    category.set_margin_end(16);
+    let category = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    category.set_margin_top(8);
+    category.set_margin_bottom(8);
+    category.set_margin_start(8);
+    category.set_margin_end(8);
     let label = gtk::Label::new(Some(name));
     label.add_css_class("brand");
     label.set_xalign(0.0);
@@ -334,7 +337,7 @@ fn settings_category(name: &str) -> gtk::Box {
 }
 
 fn add_setting_row(category: &gtk::Box, label_text: &str, control: &impl IsA<gtk::Widget>) {
-    let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     row.set_hexpand(true);
     let label = gtk::Label::new(Some(label_text));
     label.set_xalign(0.0);
@@ -374,12 +377,7 @@ pub fn build(app: &gtk::Application) {
     identity.set_valign(gtk::Align::Center);
     let brand = gtk::Label::new(Some("NEXTERM"));
     brand.add_css_class("brand");
-    let separator = gtk::Label::new(Some("/"));
-    let subtitle = gtk::Label::new(Some("TERMINAL"));
-    subtitle.add_css_class("subtitle");
     identity.append(&brand);
-    identity.append(&separator);
-    identity.append(&subtitle);
     header.pack_start(&identity);
 
     let new_button = gtk::Button::with_label("+");
@@ -625,7 +623,8 @@ pub fn build(app: &gtk::Application) {
 
     let window_settings = window.clone();
     let state_settings = state.clone();
-    settings_button.connect_clicked(move |_| show_settings(&window_settings, &state_settings));
+    let terminals_settings = notebook.clone();
+    settings_button.connect_clicked(move |_| show_settings(&window_settings, &state_settings, &terminals_settings));
 
     let window_minimize = window.clone();
     minimize.connect_clicked(move |_| window_minimize.minimize());
