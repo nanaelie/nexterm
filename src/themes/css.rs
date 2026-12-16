@@ -57,15 +57,11 @@ window > box {
 label { color: inherit; }
 
 notebook, notebook > stack {
-    background-color: @bg;
-    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
-    background-size: 20px 20px;
+    background: transparent;
     border: none;
 }
 notebook > header {
-    background-color: @bg;
-    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
-    background-size: 20px 20px;
+    background: transparent;
     border: none;
     border-bottom: 1px solid @border;
     padding: 0;
@@ -90,9 +86,7 @@ notebook > header > tabs > tab:checked { background: @secondary; color: @fg; box
 .tab-exited { color: #ff4d6d; }
 
 .app-header {
-    background-color: @bg;
-    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
-    background-size: 20px 20px;
+    background: transparent;
     color: @fg;
     padding: 6px 10px;
     min-height: 30px;
@@ -139,9 +133,7 @@ popover modelbutton:disabled { color: @muted; }
     padding: 3px 6px;
 }
 .terminal-page {
-    background-color: @bg;
-    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
-    background-size: 20px 20px;
+    background: transparent;
     color: @fg;
 }
 .terminal-page vte-terminal { padding: @paddingpx; }
