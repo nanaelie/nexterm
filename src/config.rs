@@ -188,6 +188,19 @@ pub fn save(config: &AppConfig) -> io::Result<()> {
     }
 }
 
+pub fn load_from_path(path: &Path) -> io::Result<AppConfig> {
+    let text = fs::read_to_string(path)?;
+    let config = toml::from_str::<AppConfig>(&text)
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+    Ok(validate(config))
+}
+
+pub fn export_to_path(config: &AppConfig, path: &Path) -> io::Result<()> {
+    let text = toml::to_string_pretty(config)
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+    fs::write(path, text)
+}
+
 fn validate(mut config: AppConfig) -> AppConfig {
     config.typography.font_size = config.typography.font_size.clamp(6, 72);
     config.typography.font_weight = config.typography.font_weight.clamp(100, 900);
