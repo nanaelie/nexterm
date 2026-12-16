@@ -69,6 +69,7 @@ impl TerminalWindow {
                 .map(|tab| tab.terminal.clone())
         });
         let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        root.add_css_class("main-root");
         root.append(&header);
         root.append(&notebook);
         root.append(&search.widget);
@@ -111,21 +112,14 @@ impl TerminalWindow {
     }
 
     fn build_top_bar(&self) -> gtk::Box {
-        let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        let header = gtk::CenterBox::new();
         header.add_css_class("app-header");
 
-        let brand = gtk::Label::new(Some("NEXTERM"));
-        brand.add_css_class("brand");
-        let brand_handle = gtk::WindowHandle::new();
-        brand_handle.set_child(Some(&brand));
-        header.append(&brand_handle);
-
-        let drag = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        drag.set_hexpand(true);
-        let drag_handle = gtk::WindowHandle::new();
-        drag_handle.set_hexpand(true);
-        drag_handle.set_child(Some(&drag));
-        header.append(&drag_handle);
+        let title = gtk::Label::new(Some("NEXTERM"));
+        title.add_css_class("brand");
+        let title_handle = gtk::WindowHandle::new();
+        title_handle.set_child(Some(&title));
+        header.set_center_widget(Some(&title_handle));
 
         let controls = gtk::Box::new(gtk::Orientation::Horizontal, 1);
         controls.add_css_class("header-controls");
@@ -144,7 +138,7 @@ impl TerminalWindow {
         let close = bar_button("window-close-symbolic", "Close window", Some("window.close"));
         close.add_css_class("window-close");
         controls.append(&close);
-        header.append(&controls);
+        header.set_end_widget(Some(&controls));
         header
     }
 
