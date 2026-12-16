@@ -296,6 +296,7 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState) {
         config.behavior.confirm_close = confirm_switch_save.is_active();
         if let Err(error) = crate::config::save(&config) {
             eprintln!("NEXTERM: could not save configuration: {error}");
+            return;
         }
         window_save.close();
     });
@@ -303,9 +304,15 @@ fn show_settings(parent: &gtk::ApplicationWindow, state: &AppState) {
     let state_defaults = state.clone();
     let window_defaults = window.clone();
     defaults.connect_clicked(move |_| {
-        let _ = crate::config::save(&AppConfig::default());
-        state_defaults.config.replace(AppConfig::default());
-        state_defaults.theme.replace(builtins().into_iter().next().unwrap());
+        let config = AppConfig::default();
+        if let Err(error) = crate::config::save(&config) {
+            eprintln!("NEXTERM: could not restore defaults: {error}");
+            return;
+        }
+        let theme = Theme::by_name(&config.theme).unwrap_or_else(crate::themes::cybersecurity);
+        theme.apply();
+        state_defaults.config.replace(config);
+        state_defaults.theme.replace(theme);
         window_defaults.close();
     });
 
