@@ -2,6 +2,7 @@ mod app;
 mod config;
 mod dialogs;
 mod preferences;
+mod security;
 mod shortcuts;
 mod tabs;
 mod terminal;
