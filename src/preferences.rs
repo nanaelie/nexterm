@@ -43,14 +43,6 @@ impl Page {
 }
 
 pub fn show(parent: &gtk::ApplicationWindow, context: &Rc<Context>) {
-    show_page(parent, context, None);
-}
-
-pub fn show_shortcuts(parent: &gtk::ApplicationWindow, context: &Rc<Context>) {
-    show_page(parent, context, Some(4));
-}
-
-fn show_page(parent: &gtk::ApplicationWindow, context: &Rc<Context>, selected_page: Option<u32>) {
     let window = gtk::Window::builder()
         .title("Settings")
         .default_width(500)
@@ -106,10 +98,6 @@ fn show_page(parent: &gtk::ApplicationWindow, context: &Rc<Context>, selected_pa
         scrolled.set_child(Some(&content));
         notebook.append_page(&scrolled, Some(&gtk::Label::new(Some(title))));
     }
-    if let Some(index) = selected_page {
-        notebook.set_current_page(Some(index));
-    }
-
     let root = gtk::Box::new(gtk::Orientation::Vertical, 4);
     root.add_css_class("preferences-root");
     root.append(&notebook);
