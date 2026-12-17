@@ -5,6 +5,7 @@ use gtk4::pango;
 use gtk4::prelude::*;
 use std::cell::Cell;
 
+use crate::security::privilege::Session;
 use crate::terminal::process;
 
 pub struct Tab {
@@ -15,6 +16,7 @@ pub struct Tab {
     pub close_button: gtk::Button,
     pub popover: std::cell::OnceCell<gtk::PopoverMenu>,
     title: gtk::Label,
+    badge: gtk::Label,
     shell: Cell<Option<i32>>,
 }
 
@@ -57,6 +59,10 @@ impl Tab {
         close_button.set_tooltip_text(Some("Close terminal"));
         close_button.set_focus_on_click(false);
         let header = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        let badge = gtk::Label::new(None);
+        badge.add_css_class("badge");
+        badge.set_visible(false);
+        header.append(&badge);
         header.append(&title);
         header.append(&close_button);
 
@@ -68,6 +74,7 @@ impl Tab {
             close_button,
             popover: Default::default(),
             title,
+            badge,
             shell: Cell::new(None),
         }
     }
@@ -85,6 +92,24 @@ impl Tab {
         let text = title_text(self.number, shell_title);
         self.title.set_text(&text);
         self.header.set_tooltip_text(Some(&text));
+    }
+
+    /// Shows the root or SSH marker on the tab and hides it for local ones.
+    pub fn set_session(&self, session: &Session) {
+        self.badge.set_visible(session.badge().is_some());
+        self.badge.set_text(session.badge().unwrap_or_default());
+        for class in ["alert-root", "alert-ssh"] {
+            self.badge.remove_css_class(class);
+        }
+        if let Some(class) = session.css_class() {
+            self.badge.add_css_class(class);
+        }
+    }
+
+    /// Process owning the terminal: the running command, else the shell.
+    pub fn foreground(&self) -> Option<i32> {
+        let shell = self.shell()?;
+        Some(process::foreground_group(&self.terminal).unwrap_or(shell))
     }
 
     pub fn mark_exited(&self, state: &str) {
