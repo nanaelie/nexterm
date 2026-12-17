@@ -132,21 +132,9 @@ impl TerminalWindow {
         this
     }
 
-    fn build_top_bar(&self) -> gtk::Box {
-        let header = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        header.add_css_class("app-header");
-
+    fn build_top_bar(&self) -> gtk::WindowHandle {
         let title = gtk::Label::new(Some("NEXTERM"));
         title.add_css_class("brand");
-
-        let title_area = gtk::CenterBox::new();
-        title_area.set_hexpand(true);
-        title_area.set_center_widget(Some(&title));
-
-        let drag_handle = gtk::WindowHandle::new();
-        drag_handle.set_hexpand(true);
-        drag_handle.set_child(Some(&title_area));
-        header.append(&drag_handle);
 
         let controls = gtk::Box::new(gtk::Orientation::Horizontal, 1);
         controls.add_css_class("header-controls");
@@ -177,8 +165,23 @@ impl TerminalWindow {
         );
         close.add_css_class("window-close");
         controls.append(&close);
-        header.append(&controls);
-        header
+
+        // An empty block as wide as the controls balances them, so that the
+        // title sits in the middle of the window.
+        let balance = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        let widths = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
+        widths.add_widget(&balance);
+        widths.add_widget(&controls);
+
+        let header = gtk::CenterBox::new();
+        header.add_css_class("app-header");
+        header.set_start_widget(Some(&balance));
+        header.set_center_widget(Some(&title));
+        header.set_end_widget(Some(&controls));
+
+        let drag_handle = gtk::WindowHandle::new();
+        drag_handle.set_child(Some(&header));
+        drag_handle
     }
 
     fn add_action(self: &Rc<Self>, name: &str, run: impl Fn(&Rc<Self>) + 'static) {
