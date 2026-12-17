@@ -42,6 +42,16 @@ cargo build --release
 ./target/release/nexterm
 ```
 
+## Security workspace
+
+Each feature has its own switch in Settings → Security. All of them work locally: nothing is sent, scanned or run on your behalf.
+
+- **Status bar**: user, host, directory, running process, local IP and VPN.
+- **Root and SSH alerts**: red frame and tab badge for root, orange for SSH. Only local processes are inspected, so becoming root on a remote server is not detected.
+- **Paste guard**: asks before pasting several lines, hidden characters or risky commands. It is a safety net, not a guarantee. Text dropped or typed is not checked.
+- **Network panel** (Ctrl+Shift+N): local interfaces and listening ports. VPNs are recognized by interface name; process names are shown for your own processes only.
+- **Welcome banner**: logo and system sheet in each new terminal. Turn it off before sharing screenshots if your host name or address is private.
+
 ## Configuration
 
 Preferences are stored in `~/.config/nexterm/config.toml` and written atomically. User themes are read from `~/.config/nexterm/themes/*.toml`.
