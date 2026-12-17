@@ -91,7 +91,6 @@ pub struct SecurityConfig {
     pub privilege_alerts: bool,
     pub paste_guard: bool,
     pub network_panel: bool,
-    pub banner: bool,
 }
 
 impl Default for SecurityConfig {
@@ -101,7 +100,6 @@ impl Default for SecurityConfig {
             privilege_alerts: true,
             paste_guard: true,
             network_panel: true,
-            banner: true,
         }
     }
 }
