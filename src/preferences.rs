@@ -2,6 +2,7 @@
 
 mod appearance;
 mod configuration;
+mod security;
 mod shortcut_page;
 mod terminal;
 
@@ -88,6 +89,7 @@ pub fn show(parent: &gtk::ApplicationWindow, context: &Rc<Context>) {
         ("Appearance", appearance::appearance(&page)),
         ("Typography", appearance::typography(&page)),
         ("Terminal", terminal::build(&page)),
+        ("Security", security::build(&page)),
         ("Shortcuts", shortcut_page::build(&page)),
         ("Configuration", configuration::build(&page)),
     ] {
