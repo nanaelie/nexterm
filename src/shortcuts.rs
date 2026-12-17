@@ -41,6 +41,7 @@ shortcuts! {
     copy, "copy", "Copy", "<Control><Shift>c";
     paste, "paste", "Paste", "<Control><Shift>v";
     search, "search", "Search", "<Control><Shift>f";
+    network_panel, "network-panel", "Network panel", "<Control><Shift>n";
     settings, "settings", "Settings", "<Control>comma";
     fullscreen, "fullscreen", "Fullscreen", "F11";
     font_increase, "font-increase", "Larger font", "<Control>plus";
