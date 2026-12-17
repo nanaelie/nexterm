@@ -10,7 +10,7 @@ type Field = fn(&mut SecurityConfig) -> &mut bool;
 pub fn build(page: &Page) -> gtk::Box {
     let column = column();
     let mut current = page.context.config.borrow().security.clone();
-    let switches: [(&str, &str, &str, Field); 5] = [
+    let switches: [(&str, &str, &str, Field); 4] = [
         (
             "Awareness",
             "Status bar (HUD)",
@@ -34,12 +34,6 @@ pub fn build(page: &Page) -> gtk::Box {
             "Local network panel",
             "Interfaces and listening ports of this machine, without scanning.",
             |s| &mut s.network_panel,
-        ),
-        (
-            "Style",
-            "Welcome banner",
-            "Logo and system sheet at the top of new terminals.",
-            |s| &mut s.banner,
         ),
     ];
     let mut group = "";
