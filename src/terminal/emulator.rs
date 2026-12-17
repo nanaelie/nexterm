@@ -19,11 +19,13 @@ pub fn create(config: &AppConfig, theme: &Theme) -> vte4::Terminal {
 /// Applies everything that can change on a running terminal.
 pub fn apply_preferences(terminal: &vte4::Terminal, config: &AppConfig, theme: &Theme) {
     let foreground = rgba(&theme.terminal_foreground);
-    let mut background = rgba(&theme.background);
-    background.set_alpha(0.0);
+    let background = rgba(&theme.terminal_background);
     let palette: Vec<gdk::RGBA> = theme.ansi.iter().map(|color| rgba(color)).collect();
     let palette: Vec<&gdk::RGBA> = palette.iter().collect();
     terminal.set_colors(Some(&foreground), Some(&background), &palette);
+    // The window paints the background and its texture behind the terminal. The
+    // color above stays opaque because reverse video uses it for the text.
+    terminal.set_clear_background(false);
     terminal.set_color_cursor(Some(&rgba(&theme.cursor)));
     terminal.set_color_highlight(Some(&rgba(&theme.selection)));
 
