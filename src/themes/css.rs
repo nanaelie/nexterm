@@ -30,13 +30,13 @@ fn sheet(theme: &Theme, padding: i32) -> String {
     let template = r"
 window {
     border-radius: 10px;
-    background-color: @bg;
+    background-color: @terminal;
     background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
     background-size: 20px 20px;
     color: @fg;
 }
 window headerbar {
-    background-color: @bg;
+    background-color: @terminal;
     background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
     background-size: 20px 20px;
     color: @fg;
@@ -49,7 +49,7 @@ window > box {
 }
 .main-root,
 .preferences-root {
-    background-color: @bg;
+    background-color: @terminal;
     background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
     background-size: 20px 20px;
     border-radius: 10px;
@@ -133,10 +133,10 @@ popover modelbutton:disabled { color: @muted; }
     padding: 3px 6px;
 }
 .terminal-page {
-    background-color: @bg;
+    background: transparent;
     color: @fg;
 }
-.terminal-page vte-terminal { padding: @paddingpx; }
+.terminal-page vte-terminal { background: transparent; padding: @paddingpx; }
 .terminal-page scrollbar { background: transparent; border: none; }
 scrollbar slider { background: @border; min-width: 5px; min-height: 24px; }
 scrollbar slider:hover { background: @muted; }
