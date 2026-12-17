@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use vte4::prelude::*;
 
 /// Process group currently in the foreground of the terminal.
-fn foreground_group(terminal: &vte4::Terminal) -> Option<i32> {
+pub fn foreground_group(terminal: &vte4::Terminal) -> Option<i32> {
     let pty = terminal.pty()?;
     let fd = pty.fd();
     // SAFETY: the descriptor stays open for as long as `pty` is borrowed.
