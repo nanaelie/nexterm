@@ -30,6 +30,7 @@ pub struct AppConfig {
     pub behavior: BehaviorConfig,
     pub shortcuts: ShortcutConfig,
     pub window: WindowConfig,
+    pub security: SecurityConfig,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -83,6 +84,28 @@ pub struct WindowConfig {
     pub maximized: bool,
 }
 
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct SecurityConfig {
+    pub hud: bool,
+    pub privilege_alerts: bool,
+    pub paste_guard: bool,
+    pub network_panel: bool,
+    pub banner: bool,
+}
+
+impl Default for SecurityConfig {
+    fn default() -> Self {
+        Self {
+            hud: true,
+            privilege_alerts: true,
+            paste_guard: true,
+            network_panel: true,
+            banner: true,
+        }
+    }
+}
+
 impl Default for AppConfig {
     fn default() -> Self {
         Self {
@@ -94,6 +117,7 @@ impl Default for AppConfig {
             behavior: BehaviorConfig::default(),
             shortcuts: ShortcutConfig::default(),
             window: WindowConfig::default(),
+            security: SecurityConfig::default(),
         }
     }
 }
