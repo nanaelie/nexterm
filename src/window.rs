@@ -143,11 +143,44 @@ impl TerminalWindow {
             "New terminal",
             Some("win.new-tab"),
         ));
-        controls.append(&bar_button(
-            "emblem-system-symbolic",
-            "Settings",
-            Some("win.settings"),
-        ));
+        let menu_button = gtk::MenuButton::new();
+        menu_button.set_icon_name("open-menu-symbolic");
+        menu_button.set_tooltip_text(Some("Main menu"));
+        menu_button.add_css_class("flat");
+        menu_button.set_valign(gtk::Align::Center);
+        menu_button.set_focus_on_click(false);
+        let menu = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        menu.set_margin_top(6);
+        menu.set_margin_bottom(6);
+        menu.set_margin_start(6);
+        menu.set_margin_end(6);
+        for (label, shortcut, action) in [
+            ("Full screen", "F11", "win.fullscreen"),
+            ("Shortcuts", "", "win.shortcuts"),
+            ("Settings", "", "win.settings"),
+            ("About", "", "win.about"),
+        ] {
+            let item = gtk::Button::new();
+            item.add_css_class("flat");
+            item.set_halign(gtk::Align::Fill);
+            item.set_action_name(Some(action));
+            let row = gtk::Box::new(gtk::Orientation::Horizontal, 18);
+            let text = gtk::Label::new(Some(label));
+            text.set_xalign(0.0);
+            text.set_hexpand(true);
+            row.append(&text);
+            if !shortcut.is_empty() {
+                let key = gtk::Label::new(Some(shortcut));
+                key.add_css_class("hint");
+                row.append(&key);
+            }
+            item.set_child(Some(&row));
+            menu.append(&item);
+        }
+        let popover = gtk::Popover::new();
+        popover.set_child(Some(&menu));
+        menu_button.set_popover(Some(&popover));
+        controls.append(&menu_button);
         controls.append(&bar_button(
             "window-minimize-symbolic",
             "Minimize",
@@ -240,6 +273,20 @@ impl TerminalWindow {
         });
         self.add_action("settings", |this| {
             preferences::show(&this.window, &this.context);
+        });
+        self.add_action("shortcuts", |this| {
+            preferences::show_shortcuts(&this.window, &this.context);
+        });
+        self.add_action("about", |this| {
+            gtk::AboutDialog::builder()
+                .transient_for(&this.window)
+                .modal(true)
+                .program_name("Nexterm")
+                .version(env!("CARGO_PKG_VERSION"))
+                .comments("A terminal emulator with a security-focused workspace.")
+                .license_type(gtk::License::MitX11)
+                .build()
+                .present();
         });
         self.add_action("fullscreen", |this| {
             if this.window.is_fullscreen() {
@@ -340,9 +387,6 @@ impl TerminalWindow {
             .and_then(|tab| tab.shell())
             .and_then(process::working_directory);
         let terminal = emulator::create(&config, &self.context.theme.borrow());
-        if config.security.banner {
-            terminal.feed(banner::text(&config.terminal.default_shell).as_bytes());
-        }
         let tab = Rc::new(Tab::new(number, terminal.clone()));
         self.tabs.borrow_mut().push(tab.clone());
         self.connect_tab(&tab);
