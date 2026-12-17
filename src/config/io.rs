@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use super::{AppConfig, detect_shells, migrate, sanitize};
 
 const MAX_FILE_SIZE: u64 = 256 * 1024;
-const SECTIONS: [&str; 9] = [
+const SECTIONS: [&str; 10] = [
     "theme",
     "custom_theme",
     "typography",
@@ -18,6 +18,7 @@ const SECTIONS: [&str; 9] = [
     "behavior",
     "shortcuts",
     "window",
+    "security",
     // Written by earlier versions, ignored.
     "appearance",
 ];
