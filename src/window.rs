@@ -46,7 +46,7 @@ impl TerminalWindow {
         let geometry = context.config.borrow().window.clone();
         let window = gtk::ApplicationWindow::builder()
             .application(&context.application)
-            .title("NEXTERM")
+            .title("Nexterm")
             .default_width(geometry.width)
             .default_height(geometry.height)
             .maximized(geometry.maximized)
@@ -133,7 +133,7 @@ impl TerminalWindow {
     }
 
     fn build_top_bar(&self) -> gtk::WindowHandle {
-        let title = gtk::Label::new(Some("NEXTERM"));
+        let title = gtk::Label::new(Some("Nexterm"));
         title.add_css_class("brand");
 
         let controls = gtk::Box::new(gtk::Orientation::Horizontal, 1);
@@ -365,7 +365,7 @@ impl TerminalWindow {
                     );
                     tab.mark_exited("failed");
                 }
-                (Err(error), None) => eprintln!("NEXTERM: could not start the shell: {error}"),
+                (Err(error), None) => eprintln!("Nexterm: could not start the shell: {error}"),
             }
         });
         terminal.grab_focus();

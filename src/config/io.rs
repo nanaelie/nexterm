@@ -141,7 +141,7 @@ pub fn import_from(path: &Path, current_shell: &str) -> Result<(AppConfig, Vec<S
     }
     if let Some(key) = table.keys().find(|key| !SECTIONS.contains(&key.as_str())) {
         return Err(format!(
-            "not a NEXTERM configuration (unknown entry {key:?})"
+            "not a Nexterm configuration (unknown entry {key:?})"
         ));
     }
     let mut config: AppConfig = toml::from_str(&text).map_err(|error| error.to_string())?;

@@ -5,7 +5,7 @@ use gtk4::gio;
 use gtk4::prelude::*;
 
 pub fn notify(parent: Option<&impl IsA<gtk::Window>>, message: &str, detail: &str) {
-    eprintln!("NEXTERM: {message}: {detail}");
+    eprintln!("Nexterm: {message}: {detail}");
     gtk::AlertDialog::builder()
         .modal(true)
         .message(message)

@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=NEXTERM
+Name=Nexterm
 Comment=Modern GTK4 terminal emulator
 Exec=nexterm
 Icon=io.nexterm.Terminal

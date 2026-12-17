@@ -232,7 +232,7 @@ pub fn detect_shells() -> Vec<String> {
     shells
 }
 
-/// Rewrites values written by earlier NEXTERM versions.
+/// Rewrites values written by earlier Nexterm versions.
 pub fn migrate(config: &mut AppConfig) {
     if config.theme == "Light" {
         config.theme = themes::DEFAULT_THEME.into();

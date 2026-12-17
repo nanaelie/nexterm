@@ -1,6 +1,6 @@
-# NEXTERM
+# Nexterm
 
-NEXTERM is a native Linux terminal emulator built with Rust, GTK4, and VTE4.
+Nexterm is a native Linux terminal emulator built with Rust, GTK4, and VTE4.
 
 ## Features
 
@@ -56,7 +56,7 @@ Each feature has its own switch in Settings → Security. All of them work local
 
 Preferences are stored in `~/.config/nexterm/config.toml` and written atomically. User themes are read from `~/.config/nexterm/themes/*.toml`.
 
-- A file that cannot be read or holds invalid values is copied to `config.toml.bak`; NEXTERM starts with safe values and tells you why.
+- A file that cannot be read or holds invalid values is copied to `config.toml.bak`; Nexterm starts with safe values and tells you why.
 - An import is refused as a whole if any value is invalid. A shell that is not listed on the system is never applied from an imported file.
 
 ## Keyboard shortcuts
