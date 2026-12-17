@@ -85,6 +85,16 @@ notebook > header > tabs > tab:hover { background: @secondary; color: @fg; }
 notebook > header > tabs > tab:checked { background: @secondary; color: @fg; box-shadow: inset 0 -2px @accent; }
 .tab-exited { color: #ff4d6d; }
 
+.main-root { border: 2px solid transparent; }
+.main-root.alert-root { border-color: #ff4d6d; }
+.main-root.alert-ssh { border-color: #ffbd4a; }
+.badge { font-family: monospace; font-size: smaller; font-weight: bold; color: #ffbd4a; }
+.badge.alert-root, .alert-root .hud .badge { color: #ff4d6d; }
+.hud { font-family: monospace; font-size: 0.82em; color: @muted; border-top: 1px solid @border; padding: 1px 10px; min-height: 22px; }
+.hud .secure { color: @accent; }
+.hud button { min-height: 16px; padding: 0 6px; }
+.network-panel { border-left: 1px solid @border; padding: 6px 10px; font-family: monospace; font-size: 0.85em; }
+
 .app-header {
     background: transparent;
     color: @fg;
