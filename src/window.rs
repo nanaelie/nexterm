@@ -10,6 +10,10 @@ use vte4::prelude::*;
 use crate::app::Context;
 use crate::dialogs;
 use crate::preferences;
+use crate::security::hud::{self, Hud};
+use crate::security::network_panel::NetworkPanel;
+use crate::security::privilege::{self, Session};
+use crate::security::{banner, network, paste_guard};
 use crate::tabs::Tab;
 use crate::terminal::search::SearchBar;
 use crate::terminal::{context_menu, emulator, process};
@@ -20,6 +24,11 @@ pub struct TerminalWindow {
     notebook: gtk::Notebook,
     search: OnceCell<Rc<SearchBar>>,
     tabs: RefCell<Vec<Rc<Tab>>>,
+    root: gtk::Box,
+    hud: Hud,
+    network_panel: NetworkPanel,
+    /// Latest selection, kept so that a middle click can be checked at once.
+    primary: RefCell<String>,
 }
 
 fn bar_button(icon: &str, tooltip: &str, action: Option<&str>) -> gtk::Button {
@@ -54,12 +63,18 @@ impl TerminalWindow {
         notebook.set_vexpand(true);
         //notebook.add_css_class("notebook-style");
 
+        let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        root.add_css_class("main-root");
         let this = Rc::new(Self {
             window: window.clone(),
             context: context.clone(),
             notebook: notebook.clone(),
             search: OnceCell::new(),
             tabs: RefCell::default(),
+            root: root.clone(),
+            hud: Hud::new(),
+            network_panel: NetworkPanel::new(),
+            primary: RefCell::default(),
         });
 
         let header = this.build_top_bar();
@@ -69,11 +84,14 @@ impl TerminalWindow {
                 .and_then(|this| this.current_tab())
                 .map(|tab| tab.terminal.clone())
         });
-        let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        root.add_css_class("main-root");
         root.append(&header);
-        root.append(&notebook);
+        let middle = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        notebook.set_hexpand(true);
+        middle.append(&notebook);
+        middle.append(&this.network_panel.widget);
+        root.append(&middle);
         root.append(&search.widget);
+        root.append(&this.hud.widget);
         window.set_child(Some(&root));
         // Set exactly once, here.
         let _ = this.search.set(search);
@@ -107,7 +125,9 @@ impl TerminalWindow {
             None => glib::Propagation::Proceed,
         });
 
+        this.watch_primary_selection();
         this.add_tab();
+        this.start_monitor();
         window.present();
         this
     }
@@ -186,9 +206,13 @@ impl TerminalWindow {
                 tab.terminal.copy_clipboard_format(vte4::Format::Text);
             }
         });
-        self.add_action("paste", |this| {
-            if let Some(tab) = this.current_tab() {
-                tab.terminal.paste_clipboard();
+        self.add_action("paste", |this| this.paste());
+        self.add_action("network-panel", |this| {
+            let enabled = this.context.config.borrow().security.network_panel;
+            let open = enabled && !this.network_panel.is_open();
+            this.network_panel.set_open(open);
+            if !open && let Some(tab) = this.current_tab() {
+                tab.terminal.grab_focus();
             }
         });
         self.add_action("select-all", |this| {
@@ -257,6 +281,7 @@ impl TerminalWindow {
                     tab.terminal.grab_focus();
                 }
             }
+            self.refresh_security();
         }
     }
 
@@ -312,6 +337,9 @@ impl TerminalWindow {
             .and_then(|tab| tab.shell())
             .and_then(process::working_directory);
         let terminal = emulator::create(&config, &self.context.theme.borrow());
+        if config.security.banner {
+            terminal.feed(banner::text(&config.terminal.default_shell).as_bytes());
+        }
         let tab = Rc::new(Tab::new(number, terminal.clone()));
         self.tabs.borrow_mut().push(tab.clone());
         self.connect_tab(&tab);
@@ -348,6 +376,8 @@ impl TerminalWindow {
                 this.request_close(&tab);
             }
         });
+
+        self.guard_paste_gestures(tab);
 
         let weak_window = Rc::downgrade(self);
         let popover = context_menu::attach(&tab.page, move || {
@@ -447,11 +477,172 @@ impl TerminalWindow {
     }
 
     pub fn apply_preferences(&self) {
+        self.refresh_security();
         let config = self.context.config.borrow();
         let theme = self.context.theme.borrow();
         for tab in self.tabs.borrow().iter() {
             emulator::apply_preferences(&tab.terminal, &config, &theme);
         }
+    }
+
+    /// Polls the kernel once a second for what the terminals are doing.
+    fn start_monitor(self: &Rc<Self>) {
+        self.refresh_security();
+        let weak = Rc::downgrade(self);
+        glib::timeout_add_seconds_local(1, move || match weak.upgrade() {
+            Some(this) => {
+                this.refresh_security();
+                glib::ControlFlow::Continue
+            }
+            None => glib::ControlFlow::Break,
+        });
+    }
+
+    fn refresh_security(&self) {
+        let security = self.context.config.borrow().security.clone();
+        let current = self.current_tab();
+        let mut session = Session::Local;
+        for tab in self.tabs.borrow().iter() {
+            let found = match tab.foreground() {
+                Some(pid) if security.privilege_alerts => privilege::inspect(pid),
+                _ => Session::Local,
+            };
+            tab.set_session(&found);
+            if current.as_ref().is_some_and(|c| Rc::ptr_eq(c, tab)) {
+                session = found;
+            }
+        }
+        for class in ["alert-root", "alert-ssh"] {
+            self.root.remove_css_class(class);
+        }
+        if let Some(class) = session.css_class() {
+            self.root.add_css_class(class);
+        }
+
+        if !security.network_panel && self.network_panel.is_open() {
+            self.network_panel.set_open(false);
+        }
+        self.set_action_enabled("network-panel", security.network_panel);
+        self.hud.widget.set_visible(security.hud);
+        let Some(tab) = current.filter(|_| security.hud) else {
+            return;
+        };
+        let directory = tab.shell().and_then(process::working_directory);
+        let command = tab.running_command();
+        let user = glib::user_name().to_string_lossy().into_owned();
+        self.hud.update(
+            &hud::State {
+                session: &session,
+                directory: directory.as_deref(),
+                process: command.as_deref(),
+                interfaces: &network::interfaces(),
+            },
+            &user,
+            &banner::host_name(),
+        );
+    }
+
+    fn paste(self: &Rc<Self>) {
+        let Some(tab) = self.current_tab() else {
+            return;
+        };
+        if !self.context.config.borrow().security.paste_guard {
+            tab.terminal.paste_clipboard();
+            return;
+        }
+        let weak_window = Rc::downgrade(self);
+        let weak_tab = Rc::downgrade(&tab);
+        self.window
+            .clipboard()
+            .read_text_async(gio::Cancellable::NONE, move |result| {
+                if let (Some(this), Some(tab), Ok(Some(text))) =
+                    (weak_window.upgrade(), weak_tab.upgrade(), result)
+                {
+                    this.paste_checked(&tab, text.to_string());
+                }
+            });
+    }
+
+    /// Pastes `text`, after confirmation when the guard finds a reason.
+    fn paste_checked(&self, tab: &Rc<Tab>, text: String) {
+        let risks = paste_guard::analyze(&text);
+        if risks.is_empty() {
+            tab.terminal.paste_text(&text);
+            return;
+        }
+        let weak = Rc::downgrade(tab);
+        dialogs::confirm(
+            &self.window,
+            "Check this paste",
+            &format!(
+                "• {}\n\n{}",
+                risks.join("\n• "),
+                paste_guard::preview(&text)
+            ),
+            "Paste anyway",
+            move || {
+                if let Some(tab) = weak.upgrade() {
+                    tab.terminal.paste_text(&text);
+                    tab.terminal.grab_focus();
+                }
+            },
+        );
+    }
+
+    fn watch_primary_selection(self: &Rc<Self>) {
+        let weak = Rc::downgrade(self);
+        self.window
+            .primary_clipboard()
+            .connect_changed(move |clipboard| {
+                let Some(this) = weak.upgrade() else {
+                    return;
+                };
+                this.primary.borrow_mut().clear();
+                let weak = Rc::downgrade(&this);
+                clipboard.read_text_async(gio::Cancellable::NONE, move |result| {
+                    if let (Some(this), Ok(Some(text))) = (weak.upgrade(), result) {
+                        this.primary.replace(text.to_string());
+                    }
+                });
+            });
+    }
+
+    /// VTE pastes on middle click and Shift+Insert by itself. Both are taken
+    /// over only when needed, so mouse-aware programs keep their middle button.
+    fn guard_paste_gestures(self: &Rc<Self>, tab: &Rc<Tab>) {
+        let click = gtk::GestureClick::new();
+        click.set_button(gtk::gdk::BUTTON_MIDDLE);
+        click.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let weak_window = Rc::downgrade(self);
+        let weak_tab = Rc::downgrade(tab);
+        click.connect_pressed(move |gesture, _, _, _| {
+            let (Some(this), Some(tab)) = (weak_window.upgrade(), weak_tab.upgrade()) else {
+                return;
+            };
+            let text = this.primary.borrow().clone();
+            if this.context.config.borrow().security.paste_guard
+                && !paste_guard::analyze(&text).is_empty()
+            {
+                gesture.set_state(gtk::EventSequenceState::Claimed);
+                this.paste_checked(&tab, text);
+            }
+        });
+        tab.page.add_controller(click);
+
+        let keys = gtk::EventControllerKey::new();
+        keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let weak_window = Rc::downgrade(self);
+        keys.connect_key_pressed(move |_, key, _, state| {
+            let insert = matches!(key, gtk::gdk::Key::Insert | gtk::gdk::Key::KP_Insert);
+            match weak_window.upgrade() {
+                Some(this) if insert && state.contains(gtk::gdk::ModifierType::SHIFT_MASK) => {
+                    this.paste();
+                    glib::Propagation::Stop
+                }
+                _ => glib::Propagation::Proceed,
+            }
+        });
+        tab.page.add_controller(keys);
     }
 
     fn on_close_request(self: &Rc<Self>) -> glib::Propagation {
