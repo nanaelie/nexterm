@@ -133,7 +133,7 @@ popover modelbutton:disabled { color: @muted; }
     padding: 3px 6px;
 }
 .terminal-page {
-    background: transparent;
+    background-color: @bg;
     color: @fg;
 }
 .terminal-page vte-terminal { padding: @paddingpx; }

@@ -52,6 +52,7 @@ impl TerminalWindow {
         notebook.set_scrollable(true);
         notebook.set_show_border(false);
         notebook.set_vexpand(true);
+        //notebook.add_css_class("notebook-style");
 
         let this = Rc::new(Self {
             window: window.clone(),
@@ -129,8 +130,16 @@ impl TerminalWindow {
 
         let controls = gtk::Box::new(gtk::Orientation::Horizontal, 1);
         controls.add_css_class("header-controls");
-        controls.append(&bar_button("list-add-symbolic", "New terminal", Some("win.new-tab")));
-        controls.append(&bar_button("emblem-system-symbolic", "Settings", Some("win.settings")));
+        controls.append(&bar_button(
+            "list-add-symbolic",
+            "New terminal",
+            Some("win.new-tab"),
+        ));
+        controls.append(&bar_button(
+            "emblem-system-symbolic",
+            "Settings",
+            Some("win.settings"),
+        ));
         controls.append(&bar_button(
             "window-minimize-symbolic",
             "Minimize",
@@ -141,7 +150,11 @@ impl TerminalWindow {
             "Maximize",
             Some("window.toggle-maximized"),
         ));
-        let close = bar_button("window-close-symbolic", "Close window", Some("window.close"));
+        let close = bar_button(
+            "window-close-symbolic",
+            "Close window",
+            Some("window.close"),
+        );
         close.add_css_class("window-close");
         controls.append(&close);
         header.append(&controls);
