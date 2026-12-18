@@ -21,11 +21,19 @@ pub struct Tab {
 }
 
 /// The tab number always stays visible in front of the shell's own title.
-fn title_text(number: usize, shell_title: Option<&str>) -> String {
-    match shell_title.map(str::trim).filter(|title| !title.is_empty()) {
-        Some(title) => format!("Terminal {number} · {title}"),
-        None => format!("Terminal {number}"),
-    }
+// fn title_text(number: usize, shell_title: Option<&str>) -> String {
+//     match shell_title.map(str::trim).filter(|title| !title.is_empty()) {
+//         Some(title) => format!("Terminal {number} · {title}"),
+//         None => format!("Terminal {number}"),
+//     }
+// }
+
+fn title_text(_number: usize, shell_title: Option<&str>) -> String {
+    shell_title
+        .map(str::trim)
+        .filter(|title| !title.is_empty())
+        .unwrap_or("")
+        .to_string()
 }
 
 impl Tab {

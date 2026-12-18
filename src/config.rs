@@ -123,8 +123,8 @@ impl Default for AppConfig {
 impl Default for TypographyConfig {
     fn default() -> Self {
         Self {
-            font_family: "Monospace".into(),
-            font_size: 11,
+            font_family: "Ubuntu Sans Mono".into(),
+            font_size: 10,
             line_spacing: 1.0,
         }
     }
@@ -139,7 +139,7 @@ impl Default for TerminalConfig {
             cursor_shape: "block".into(),
             cursor_blinking: true,
             bell: "none".into(),
-            padding: 4,
+            padding: 10,
             login_shell: true,
             scroll_on_output: false,
             bold_is_bright: false,
@@ -179,7 +179,7 @@ impl Default for BehaviorConfig {
 impl Default for WindowConfig {
     fn default() -> Self {
         Self {
-            width: 1000,
+            width: 800,
             height: 660,
             maximized: false,
         }

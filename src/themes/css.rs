@@ -29,7 +29,7 @@ fn sheet(theme: &Theme, padding: i32) -> String {
     let muted = theme.muted.as_deref().unwrap_or(&theme.foreground);
     let template = r"
 window {
-    border-radius: 10px;
+    border-radius: 14px;
     background-color: @terminal;
     background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
     background-size: 20px 20px;
@@ -64,7 +64,6 @@ notebook, notebook > stack {
 notebook > header {
     background: transparent;
     border: none;
-    border-bottom: 1px solid @border;
     padding: 0;
 }
 notebook > header > tabs { margin: 0; }
@@ -82,8 +81,7 @@ notebook > header > tabs > tab:hover { background: @secondary; color: @fg; }
     outline-width: 0;
     box-shadow: none;
 }
-.preferences-notebook > header > tabs > tab:checked { box-shadow: inset 0 -2px @accent; }
-notebook > header > tabs > tab:checked { background: @secondary; color: @fg; box-shadow: inset 0 -2px @accent, 0 -2px 10px rgba(0, 0, 0, 0.55); }
+notebook > header > tabs > tab:checked { background: @secondary; color: @fg; }
 .tab-exited { color: #ff4d6d; }
 
 .main-root { border: 2px solid transparent; }

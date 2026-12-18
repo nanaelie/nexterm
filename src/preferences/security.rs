@@ -10,13 +10,7 @@ type Field = fn(&mut SecurityConfig) -> &mut bool;
 pub fn build(page: &Page) -> gtk::Box {
     let column = column();
     let mut current = page.context.config.borrow().security.clone();
-    let switches: [(&str, &str, &str, Field); 4] = [
-        (
-            "Awareness",
-            "Status bar (HUD)",
-            "User, host, directory, running process, local IP and VPN.",
-            |s| &mut s.hud,
-        ),
+    let switches: [(&str, &str, &str, Field); 3] = [
         (
             "Awareness",
             "Root and SSH alerts",

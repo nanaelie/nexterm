@@ -88,14 +88,14 @@ pub fn preview(text: &str) -> String {
                 }
             }
             if line.chars().count() > WIDTH {
-                out.push('…');
+                out.push_str("...");
             }
             out
         })
         .collect();
     let total = text.lines().count();
     if total > LINES {
-        shown.push(format!("… {} more lines", total - LINES));
+        shown.push(format!("... {} more lines", total - LINES));
     }
     shown.join("\n")
 }

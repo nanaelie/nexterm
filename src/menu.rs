@@ -8,7 +8,7 @@ use gtk4::prelude::*;
 /// GTK shows each action's shortcut next to its label.
 const SECTIONS: [&[(&str, &str)]; 5] = [
     &[("New tab", "new-tab"), ("New window", "new-window")],
-    &[("Search…", "search"), ("Network panel", "network-panel")],
+    &[("Search...", "search"), ("Network panel", "network-panel")],
     &[("Full screen", "fullscreen")],
     &[
         ("Settings", "settings"),

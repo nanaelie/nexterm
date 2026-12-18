@@ -62,7 +62,7 @@ fn directory_row(column: &gtk::Box, page: &Page, current: &str) {
             entry_page.report("The startup directory must be an existing absolute path.");
         }
     });
-    let browse = gtk::Button::with_label("Browse…");
+    let browse = gtk::Button::with_label("Browse...");
     browse.set_tooltip_text(Some("Choose a directory"));
     let window = page.window.clone();
     let target = entry.clone();

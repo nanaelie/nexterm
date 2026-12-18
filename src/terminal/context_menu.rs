@@ -12,7 +12,7 @@ fn menu_model() -> gio::Menu {
             ("Paste", "paste"),
             ("Select all", "select-all"),
         ][..],
-        &[("Search…", "search"), ("Clear screen", "clear")],
+        &[("Search...", "search"), ("Clear screen", "clear")],
         &[("New tab", "new-tab"), ("Close tab", "close-tab")],
     ] {
         let items = gio::Menu::new();
