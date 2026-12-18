@@ -117,6 +117,8 @@ button:disabled { color: @muted; }
 button.flat, button.tab-close { background: transparent; border-color: transparent; color: @muted; min-width: 22px; padding: 1px 4px; }
 button.settings-close { min-width: 30px; padding: 0; }
 button.flat:hover, button.flat:checked { background: @secondary; color: @accent; border-color: transparent; }
+menubutton.flat > button { background: transparent; border-color: transparent; color: @muted; min-width: 22px; padding: 1px 4px; }
+menubutton.flat > button:hover, menubutton.flat > button:checked { background: @secondary; color: @accent; border-color: transparent; }
 button.tab-close { min-height: 18px; min-width: 18px; padding: 0; }
 button.tab-close:hover, button.window-close:hover { background: alpha(#ff4d6d, 0.18); color: #ff4d6d; border-color: transparent; }
 
