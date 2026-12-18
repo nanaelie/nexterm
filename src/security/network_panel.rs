@@ -53,6 +53,13 @@ impl NetworkPanel {
         let widget = gtk::Revealer::new();
         widget.set_transition_type(gtk::RevealerTransitionType::SlideLeft);
         widget.set_child(Some(&panel));
+        // Closed means gone: a hidden revealer must not keep any width of its own.
+        widget.set_visible(false);
+        widget.connect_child_revealed_notify(|revealer| {
+            if !revealer.is_child_revealed() && !revealer.reveals_child() {
+                revealer.set_visible(false);
+            }
+        });
 
         let weak = content.downgrade();
         refresh.connect_clicked(move |_| {
@@ -70,6 +77,7 @@ impl NetworkPanel {
     pub fn set_open(&self, open: bool) {
         if open {
             fill(&self.content);
+            self.widget.set_visible(true);
         }
         self.widget.set_reveal_child(open);
     }
