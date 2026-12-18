@@ -68,7 +68,7 @@ notebook > header {
     padding: 0;
 }
 notebook > header > tabs { margin: 0; }
-notebook > header > tabs > tab { background: transparent; color: @muted; min-height: 24px; padding: 3px 4px 3px 10px; margin: 3px 2px 0 2px; border: none; border-radius: 8px 8px 0 0; box-shadow: none; transition: background 120ms, color 120ms; }
+notebook > header > tabs > tab { background: transparent; color: @muted; min-height: 24px; padding: 3px 4px 3px 10px; margin: 3px 2px 0 2px; border: none; border-radius: 10px; box-shadow: none; transition: background 120ms, color 120ms; }
 notebook > header > tabs > tab:hover { background: @secondary; color: @fg; }
 .preferences-notebook > header > tabs > tab,
 .preferences-notebook > header > tabs > tab:hover,
