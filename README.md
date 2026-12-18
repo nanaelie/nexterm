@@ -42,6 +42,10 @@ cargo build --release
 ./target/release/nexterm
 ```
 
+## Main menu
+
+The ☰ button opens: new tab, new window, search, network panel, full screen, settings, shortcuts, About and Quit.
+
 ## Security workspace
 
 Each feature has its own switch in Settings → Security. All of them work locally: nothing is sent, scanned or run on your behalf.
@@ -50,7 +54,6 @@ Each feature has its own switch in Settings → Security. All of them work local
 - **Root and SSH alerts**: red frame and tab badge for root, orange for SSH. Only local processes are inspected, so becoming root on a remote server is not detected.
 - **Paste guard**: asks before pasting several lines, hidden characters or risky commands. It is a safety net, not a guarantee. Text dropped or typed is not checked.
 - **Network panel** (Ctrl+Shift+N): local interfaces and listening ports. VPNs are recognized by interface name; process names are shown for your own processes only.
-- **Welcome banner**: logo and system sheet in each new terminal. Turn it off before sharing screenshots if your host name or address is private.
 
 ## Configuration
 
