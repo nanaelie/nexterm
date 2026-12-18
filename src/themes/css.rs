@@ -148,8 +148,9 @@ popover modelbutton:disabled { color: @muted; }
 }
 .terminal-page vte-terminal { background: transparent; padding: @paddingpx; }
 .terminal-page scrollbar { background: transparent; border: none; }
-scrollbar slider { background: @border; min-width: 5px; min-height: 24px; }
-scrollbar slider:hover { background: @muted; }
+scrollbar, scrollbar > range, scrollbar > range > trough { background: transparent; border: none; margin: 0; padding: 0; min-width: 0; }
+scrollbar.vertical > range > trough > slider { min-width: 3px; min-height: 24px; margin: 0 1px; border: none; border-radius: 3px; background: alpha(@muted, 0.55); }
+scrollbar.vertical > range > trough > slider:hover { background: @accent; }
 ";
     // `@bg` is replaced after the longer names that start the same way.
     template
