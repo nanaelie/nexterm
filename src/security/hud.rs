@@ -8,6 +8,13 @@ use std::path::Path;
 use super::network::{self, Interface};
 use super::privilege::Session;
 
+pub fn host_name() -> String {
+    std::fs::read_to_string("/proc/sys/kernel/hostname")
+        .unwrap_or_default()
+        .trim()
+        .to_string()
+}
+
 pub struct Hud {
     pub widget: gtk::Box,
     alert: gtk::Label,
