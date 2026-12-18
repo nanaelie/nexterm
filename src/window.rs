@@ -9,11 +9,12 @@ use vte4::prelude::*;
 
 use crate::app::Context;
 use crate::dialogs;
+use crate::menu;
 use crate::preferences;
 use crate::security::hud::{self, Hud};
 use crate::security::network_panel::NetworkPanel;
 use crate::security::privilege::{self, Session};
-use crate::security::{banner, network, paste_guard};
+use crate::security::{network, paste_guard};
 use crate::tabs::Tab;
 use crate::terminal::search::SearchBar;
 use crate::terminal::{context_menu, emulator, process};
@@ -143,11 +144,7 @@ impl TerminalWindow {
             "New terminal",
             Some("win.new-tab"),
         ));
-        controls.append(&bar_button(
-            "emblem-system-symbolic",
-            "Settings",
-            Some("win.settings"),
-        ));
+        controls.append(&menu::button());
         controls.append(&bar_button(
             "window-minimize-symbolic",
             "Minimize",
@@ -240,6 +237,17 @@ impl TerminalWindow {
         });
         self.add_action("settings", |this| {
             preferences::show(&this.window, &this.context);
+        });
+        self.add_action("new-window", |this| this.context.application.activate());
+        self.add_action("shortcuts", |this| {
+            preferences::show_at(&this.window, &this.context, "Shortcuts");
+        });
+        self.add_action("about", |this| menu::show_about(&this.window));
+        self.add_action("quit", |this| {
+            // Closing each window keeps the running-command confirmation.
+            for window in this.context.application.windows() {
+                window.close();
+            }
         });
         self.add_action("fullscreen", |this| {
             if this.window.is_fullscreen() {
@@ -340,9 +348,6 @@ impl TerminalWindow {
             .and_then(|tab| tab.shell())
             .and_then(process::working_directory);
         let terminal = emulator::create(&config, &self.context.theme.borrow());
-        if config.security.banner {
-            terminal.feed(banner::text(&config.terminal.default_shell).as_bytes());
-        }
         let tab = Rc::new(Tab::new(number, terminal.clone()));
         self.tabs.borrow_mut().push(tab.clone());
         self.connect_tab(&tab);
@@ -541,7 +546,7 @@ impl TerminalWindow {
                 interfaces: &network::interfaces(),
             },
             &user,
-            &banner::host_name(),
+            &hud::host_name(),
         );
     }
 
