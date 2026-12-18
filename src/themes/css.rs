@@ -67,7 +67,7 @@ notebook > header {
     padding: 0;
 }
 notebook > header > tabs { margin: 0; }
-notebook > header > tabs > tab { background: transparent; color: @muted; min-height: 24px; padding: 3px 4px 3px 10px; margin: 0; border: none; border-right: 1px solid @border; box-shadow: none; transition: background 120ms, color 120ms; }
+notebook > header > tabs > tab { background: transparent; color: @muted; min-height: 24px; padding: 3px 4px 3px 10px; margin: 3px 2px 0 2px; border: none; border-radius: 8px 8px 0 0; box-shadow: none; transition: background 120ms, color 120ms; }
 notebook > header > tabs > tab:hover { background: @secondary; color: @fg; }
 .preferences-notebook > header > tabs > tab,
 .preferences-notebook > header > tabs > tab:hover,
@@ -82,7 +82,7 @@ notebook > header > tabs > tab:hover { background: @secondary; color: @fg; }
     box-shadow: none;
 }
 .preferences-notebook > header > tabs > tab:checked { box-shadow: inset 0 -2px @accent; }
-notebook > header > tabs > tab:checked { background: @secondary; color: @fg; box-shadow: inset 0 -2px @accent; }
+notebook > header > tabs > tab:checked { background: @secondary; color: @fg; box-shadow: inset 0 -2px @accent, 0 -2px 10px rgba(0, 0, 0, 0.55); }
 .tab-exited { color: #ff4d6d; }
 
 .main-root { border: 2px solid transparent; }
