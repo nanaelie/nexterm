@@ -47,6 +47,7 @@ window headerbar {
 window > box {
     border-radius: 10px;
 }
+.about-window, .about-window.csd { border: none; outline: none; box-shadow: none; }
 .main-root,
 .preferences-root {
     background-color: @terminal;
