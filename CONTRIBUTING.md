@@ -1,4 +1,4 @@
-# Contributing to NEXTERM
+# Contributing to Nexterm
 
 ## Development
 

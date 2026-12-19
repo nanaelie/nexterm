@@ -1,5 +1,3 @@
-//! Preferences model, defaults and validation. File access lives in [`io`].
-
 pub mod io;
 
 use serde::{Deserialize, Serialize};
@@ -15,7 +13,7 @@ pub const PADDING_RANGE: (i32, i32) = (0, 64);
 pub const CURSOR_SHAPES: [&str; 3] = ["block", "ibeam", "underline"];
 pub const BELL_MODES: [&str; 2] = ["none", "audible"];
 pub const CLOSE_LAST_TAB: [&str; 2] = ["replace", "close"];
-pub const NEW_TAB_DIRECTORY: [&str; 2] = ["configured", "current"];
+pub const NEW_TAB_DIRECTORY: [&str; 2] = ["current", "configured"];
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
@@ -30,6 +28,7 @@ pub struct AppConfig {
     pub behavior: BehaviorConfig,
     pub shortcuts: ShortcutConfig,
     pub window: WindowConfig,
+    pub security: SecurityConfig,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -83,6 +82,26 @@ pub struct WindowConfig {
     pub maximized: bool,
 }
 
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct SecurityConfig {
+    pub hud: bool,
+    pub privilege_alerts: bool,
+    pub paste_guard: bool,
+    pub network_panel: bool,
+}
+
+impl Default for SecurityConfig {
+    fn default() -> Self {
+        Self {
+            hud: true,
+            privilege_alerts: true,
+            paste_guard: true,
+            network_panel: true,
+        }
+    }
+}
+
 impl Default for AppConfig {
     fn default() -> Self {
         Self {
@@ -94,6 +113,7 @@ impl Default for AppConfig {
             behavior: BehaviorConfig::default(),
             shortcuts: ShortcutConfig::default(),
             window: WindowConfig::default(),
+            security: SecurityConfig::default(),
         }
     }
 }
@@ -101,8 +121,8 @@ impl Default for AppConfig {
 impl Default for TypographyConfig {
     fn default() -> Self {
         Self {
-            font_family: "Monospace".into(),
-            font_size: 11,
+            font_family: "Ubuntu Sans Mono".into(),
+            font_size: 10,
             line_spacing: 1.0,
         }
     }
@@ -117,7 +137,7 @@ impl Default for TerminalConfig {
             cursor_shape: "block".into(),
             cursor_blinking: true,
             bell: "none".into(),
-            padding: 4,
+            padding: 10,
             login_shell: true,
             scroll_on_output: false,
             bold_is_bright: false,
@@ -147,7 +167,7 @@ impl Default for BehaviorConfig {
         Self {
             confirm_close: true,
             close_last_tab: "replace".into(),
-            new_terminal_directory: "configured".into(),
+            new_terminal_directory: "current".into(),
             copy_on_selection: false,
             close_on_exit: false,
         }
@@ -157,7 +177,7 @@ impl Default for BehaviorConfig {
 impl Default for WindowConfig {
     fn default() -> Self {
         Self {
-            width: 1000,
+            width: 800,
             height: 660,
             maximized: false,
         }
@@ -168,7 +188,6 @@ pub fn home_dir() -> PathBuf {
     dirs::home_dir().unwrap_or_else(|| PathBuf::from("/"))
 }
 
-/// The user's `$SHELL` when it exists, otherwise a system shell.
 pub fn user_shell() -> String {
     std::env::var("SHELL")
         .ok()
@@ -182,7 +201,6 @@ pub fn user_shell() -> String {
         })
 }
 
-/// Shells offered in the preferences: `$SHELL` first, then `/etc/shells`.
 pub fn detect_shells() -> Vec<String> {
     let listed = std::fs::read_to_string("/etc/shells").unwrap_or_default();
     let mut shells: Vec<String> = Vec::new();
@@ -208,14 +226,15 @@ pub fn detect_shells() -> Vec<String> {
     shells
 }
 
-/// Rewrites values written by earlier NEXTERM versions.
 pub fn migrate(config: &mut AppConfig) {
     if config.theme == "Light" {
         config.theme = themes::DEFAULT_THEME.into();
         config.colors = ColorConfig::default();
     }
-    if config.behavior.new_terminal_directory == "home" {
-        config.behavior.new_terminal_directory = "configured".into();
+    if config.behavior.new_terminal_directory != NEW_TAB_DIRECTORY[0]
+        || config.behavior.new_terminal_directory != NEW_TAB_DIRECTORY[1]
+    {
+        config.behavior.new_terminal_directory = NEW_TAB_DIRECTORY[0].into();
     }
 }
 
@@ -245,7 +264,6 @@ fn check_color(value: &mut String, fallback: &str, name: &str, problems: &mut Ve
     }
 }
 
-/// Repairs every invalid value and describes each repair.
 pub fn sanitize(config: &mut AppConfig) -> Vec<String> {
     let mut problems = Vec::new();
     let defaults = AppConfig::default();
@@ -380,10 +398,15 @@ mod tests {
     #[test]
     fn legacy_values_are_migrated() {
         let mut config = AppConfig::default();
+        let config2 = AppConfig::default();
         config.theme = "Light".into();
         config.colors.background = "#ffffff".into();
-        config.behavior.new_terminal_directory = "home".into();
+        config.behavior.new_terminal_directory = "homenn".into();
         migrate(&mut config);
+        println!(
+            "{} | {}",
+            config.behavior.new_terminal_directory, config2.behavior.new_terminal_directory
+        );
         assert_eq!(config, AppConfig::default());
     }
 }

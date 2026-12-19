@@ -1,6 +1,3 @@
-//! Search bar over the scrollback of the current terminal. VTE highlights the
-//! current match by selecting it.
-
 use gtk4 as gtk;
 use gtk4::prelude::*;
 use gtk4::{gdk, glib};

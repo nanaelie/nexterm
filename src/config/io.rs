@@ -1,5 +1,3 @@
-//! Reading, writing, importing and exporting the TOML configuration.
-
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
 use std::os::unix::fs::OpenOptionsExt;
@@ -9,7 +7,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use super::{AppConfig, detect_shells, migrate, sanitize};
 
 const MAX_FILE_SIZE: u64 = 256 * 1024;
-const SECTIONS: [&str; 9] = [
+const SECTIONS: [&str; 10] = [
     "theme",
     "custom_theme",
     "typography",
@@ -18,7 +16,7 @@ const SECTIONS: [&str; 9] = [
     "behavior",
     "shortcuts",
     "window",
-    // Written by earlier versions, ignored.
+    "security",
     "appearance",
 ];
 
@@ -140,7 +138,7 @@ pub fn import_from(path: &Path, current_shell: &str) -> Result<(AppConfig, Vec<S
     }
     if let Some(key) = table.keys().find(|key| !SECTIONS.contains(&key.as_str())) {
         return Err(format!(
-            "not a NEXTERM configuration (unknown entry {key:?})"
+            "not a Nexterm configuration (unknown entry {key:?})"
         ));
     }
     let mut config: AppConfig = toml::from_str(&text).map_err(|error| error.to_string())?;

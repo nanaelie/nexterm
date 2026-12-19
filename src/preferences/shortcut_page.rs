@@ -1,5 +1,3 @@
-//! Shortcut editor: click a shortcut, then press the new keys.
-
 use gtk4 as gtk;
 use gtk4::prelude::*;
 use gtk4::{gdk, glib};
@@ -29,7 +27,7 @@ fn capture_button(page: &Page, action: &'static str, accel: &str) -> gtk::Toggle
         let page = page.clone();
         move |button| {
             if button.is_active() {
-                button.set_label("Press keys…");
+                button.set_label("Press keys...");
             } else {
                 let config = page.context.config.borrow();
                 let entries = config.shortcuts.entries();

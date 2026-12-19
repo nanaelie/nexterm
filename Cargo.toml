@@ -12,8 +12,8 @@ toml = "1.2.3"
 vte4 = "0.10.0"
 
 [package.metadata.deb]
-maintainer = "NEXTERM contributors"
-copyright = "2026, NEXTERM contributors"
+maintainer = "Nexterm contributors"
+copyright = "2026, Nexterm contributors"
 license-file = ["LICENSE", "4"]
 depends = "$auto"
 section = "utils"

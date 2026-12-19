@@ -1,5 +1,3 @@
-//! Configurable keyboard shortcuts, stored as GTK accelerator strings.
-
 use gtk4::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -41,6 +39,7 @@ shortcuts! {
     copy, "copy", "Copy", "<Control><Shift>c";
     paste, "paste", "Paste", "<Control><Shift>v";
     search, "search", "Search", "<Control><Shift>f";
+    network_panel, "network-panel", "Network panel", "<Control><Shift>n";
     settings, "settings", "Settings", "<Control>comma";
     fullscreen, "fullscreen", "Fullscreen", "F11";
     font_increase, "font-increase", "Larger font", "<Control>plus";

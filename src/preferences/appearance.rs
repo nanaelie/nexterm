@@ -1,5 +1,3 @@
-//! Theme, colors and typography.
-
 use gtk4 as gtk;
 use gtk4::gdk;
 use gtk4::prelude::*;
@@ -36,7 +34,6 @@ pub fn appearance(page: &Page) -> gtk::Box {
     if !errors.is_empty() {
         page.report(&errors.join("\n"));
     }
-    // Set while the color buttons are refreshed from a newly chosen theme.
     let syncing = Rc::new(Cell::new(false));
 
     let buttons: Vec<gtk::ColorDialogButton> = COLORS

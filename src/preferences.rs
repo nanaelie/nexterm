@@ -1,7 +1,6 @@
-//! Preferences window. Every change is applied and saved immediately.
-
 mod appearance;
 mod configuration;
+mod security;
 mod shortcut_page;
 mod terminal;
 
@@ -42,6 +41,11 @@ impl Page {
 }
 
 pub fn show(parent: &gtk::ApplicationWindow, context: &Rc<Context>) {
+    show_at(parent, context, "Appearance");
+}
+
+/// Opens the preferences on the tab named `initial`.
+pub fn show_at(parent: &gtk::ApplicationWindow, context: &Rc<Context>, initial: &str) {
     let window = gtk::Window::builder()
         .title("Settings")
         .default_width(500)
@@ -88,13 +92,17 @@ pub fn show(parent: &gtk::ApplicationWindow, context: &Rc<Context>) {
         ("Appearance", appearance::appearance(&page)),
         ("Typography", appearance::typography(&page)),
         ("Terminal", terminal::build(&page)),
+        ("Security", security::build(&page)),
         ("Shortcuts", shortcut_page::build(&page)),
         ("Configuration", configuration::build(&page)),
     ] {
         let scrolled = gtk::ScrolledWindow::new();
         scrolled.set_hscrollbar_policy(gtk::PolicyType::Never);
         scrolled.set_child(Some(&content));
-        notebook.append_page(&scrolled, Some(&gtk::Label::new(Some(title))));
+        let number = notebook.append_page(&scrolled, Some(&gtk::Label::new(Some(title))));
+        if title == initial {
+            notebook.set_current_page(Some(number));
+        }
     }
     let root = gtk::Box::new(gtk::Orientation::Vertical, 4);
     root.add_css_class("preferences-root");

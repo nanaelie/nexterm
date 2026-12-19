@@ -1,5 +1,3 @@
-//! Built-in and user themes. All of them are dark.
-
 mod css;
 
 pub use css::apply;

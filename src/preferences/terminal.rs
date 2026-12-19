@@ -1,5 +1,3 @@
-//! Shell, scrollback and terminal behavior.
-
 use gtk4 as gtk;
 use gtk4::gio;
 use gtk4::prelude::*;
@@ -52,7 +50,6 @@ fn directory_row(column: &gtk::Box, page: &Page, current: &str) {
     let entry_page = page.clone();
     entry.connect_changed(move |entry| {
         let path = entry.text().to_string();
-        // Incomplete paths are not saved while the user is typing.
         if Path::new(&path).is_absolute() && Path::new(&path).is_dir() {
             entry.remove_css_class("error");
             entry_page.inform("");
@@ -62,7 +59,7 @@ fn directory_row(column: &gtk::Box, page: &Page, current: &str) {
             entry_page.report("The startup directory must be an existing absolute path.");
         }
     });
-    let browse = gtk::Button::with_label("Browse…");
+    let browse = gtk::Button::with_label("Browse...");
     browse.set_tooltip_text(Some("Choose a directory"));
     let window = page.window.clone();
     let target = entry.clone();

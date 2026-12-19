@@ -1,5 +1,3 @@
-//! Creation and styling of VTE widgets.
-
 use gtk4::{gdk, gio, glib, pango};
 use std::path::Path;
 use vte4::prelude::*;
@@ -97,7 +95,7 @@ pub fn spawn(
     );
 }
 
-/// Writes a NEXTERM message into the terminal output, in the warning color.
+/// Writes a Nexterm message into the terminal output, in the warning color.
 pub fn print_notice(terminal: &vte4::Terminal, message: &str) {
     let message = message.replace(|c: char| c.is_control(), " ");
     terminal.feed(format!("\r\n\x1b[33m[nexterm] {message}\x1b[0m\r\n").as_bytes());

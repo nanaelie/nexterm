@@ -1,6 +1,6 @@
-# NEXTERM
+# Nexterm
 
-NEXTERM is a native Linux terminal emulator built with Rust, GTK4, and VTE4.
+Nexterm is a native Linux terminal emulator built with Rust, GTK4, and VTE4.
 
 ## Features
 
@@ -42,11 +42,24 @@ cargo build --release
 ./target/release/nexterm
 ```
 
+## Main menu
+
+The ☰ button opens: new tab, new window, search, network panel, full screen, settings, shortcuts, About and Quit.
+
+## Security workspace
+
+Each feature has its own switch in Settings → Security. All of them work locally: nothing is sent, scanned or run on your behalf.
+
+- **Status bar**: user, host, directory, running process, local IP and VPN.
+- **Root and SSH alerts**: red frame and tab badge for root, orange for SSH. Only local processes are inspected, so becoming root on a remote server is not detected.
+- **Paste guard**: asks before pasting several lines, hidden characters or risky commands. It is a safety net, not a guarantee. Text dropped or typed is not checked.
+- **Network panel** (Ctrl+Shift+N): local interfaces and listening ports. VPNs are recognized by interface name; process names are shown for your own processes only.
+
 ## Configuration
 
 Preferences are stored in `~/.config/nexterm/config.toml` and written atomically. User themes are read from `~/.config/nexterm/themes/*.toml`.
 
-- A file that cannot be read or holds invalid values is copied to `config.toml.bak`; NEXTERM starts with safe values and tells you why.
+- A file that cannot be read or holds invalid values is copied to `config.toml.bak`; Nexterm starts with safe values and tells you why.
 - An import is refused as a whole if any value is invalid. A shell that is not listed on the system is never applied from an imported file.
 
 ## Keyboard shortcuts
@@ -79,17 +92,28 @@ cargo install cargo-deb
 ./packaging/build-deb.sh
 ```
 
-Prepare an AppImage AppDir:
+Build an AppImage (requires `linuxdeploy`, `linuxdeploy-plugin-gtk`,
+`appimagetool`, and the GTK4/VTE4 development files):
 
 ```bash
-./packaging/nexterm-appimage.sh
+./packaging/nexterm-appimage.sh [output-directory]
 ```
 
-Build Flatpak:
+The script bundles GTK4/VTE4 and their runtime resources. It leaves shells
+provided by the host system available to Nexterm; it does not bundle Bash.
+
+Build Flatpak (the manifest builds VTE 0.84.0 from a checksummed release
+archive, downloads checksummed Cargo sources, and uses the GNOME 50 runtime
+plus its Rust SDK extension):
 
 ```bash
-flatpak-builder --force-clean build-dir io.nexterm.Terminal.yml
+flatpak-builder --force-clean --user build-dir io.nexterm.Terminal.yml
 ```
+
+When `Cargo.lock` changes, regenerate `cargo-sources.json` with the
+[flatpak-cargo-generator](https://github.com/flatpak/flatpak-builder-tools/tree/master/cargo)
+before building. This lets Flatpak compile offline without relying on a
+pre-populated Cargo cache.
 
 ## Troubleshooting
 
