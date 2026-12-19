@@ -182,10 +182,10 @@ jobs:
 
       - name: Verify Flatpak bundle
         run: |
-          flatpak install --user --noninteractive --assumeyes flatpak-repo io.nexterm.Terminal
+          test -s dist/Nexterm.flatpak
+          flatpak install --user --noninteractive --assumeyes --or-update ./dist/Nexterm.flatpak
           flatpak info --user io.nexterm.Terminal
           flatpak run --user --command=sh io.nexterm.Terminal -c 'test -x /app/bin/nexterm && test -f /app/share/applications/io.nexterm.Terminal.desktop && test -f /app/share/metainfo/io.nexterm.Terminal.metainfo.xml'
-          test -s dist/Nexterm.flatpak
 
       - name: Upload Flatpak
         uses: actions/upload-artifact@v7
@@ -232,10 +232,25 @@ jobs:
 
       - name: Download AppImage tooling
         run: |
-          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O linuxdeploy
-          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-gtk/releases/download/continuous/linuxdeploy-plugin-gtk.sh -O linuxdeploy-plugin-gtk.sh
-          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O appimagetool
+          set -euo pipefail
+
+          curl --fail --location --show-error --retry 5 --retry-all-errors --retry-delay 2 \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage \
+            --output linuxdeploy
+
+          curl --fail --location --show-error --retry 5 --retry-all-errors --retry-delay 2 \
+            https://github.com/linuxdeploy/linuxdeploy-plugin-gtk/releases/download/continuous/linuxdeploy-plugin-gtk.sh \
+            --output linuxdeploy-plugin-gtk.sh
+
+          curl --fail --location --show-error --retry 5 --retry-all-errors --retry-delay 2 \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage \
+            --output appimagetool
+
           chmod +x linuxdeploy linuxdeploy-plugin-gtk.sh appimagetool
+          file linuxdeploy appimagetool
+          test -s linuxdeploy
+          test -s linuxdeploy-plugin-gtk.sh
+          test -s appimagetool
 
       - name: Bundle GTK dependencies and create AppImage
         run: |
