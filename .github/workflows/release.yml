@@ -87,6 +87,9 @@ jobs:
           name: nexterm-build
           path: .
 
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
       - name: Install cargo-deb
         run: cargo install cargo-deb --locked
 
@@ -220,9 +223,12 @@ jobs:
 
       - name: Prepare AppDir
         run: |
-          mkdir -p target/release
-          install -Dm755 target/release/nexterm target/release/nexterm
-          packaging/nexterm-appimage.sh Nexterm.AppDir
+          mkdir -p Nexterm.AppDir/usr/bin Nexterm.AppDir/usr/share/applications Nexterm.AppDir/usr/share/icons/hicolor/scalable/apps
+          install -Dm755 target/release/nexterm Nexterm.AppDir/usr/bin/nexterm
+          install -Dm644 data/io.nexterm.Terminal.desktop Nexterm.AppDir/Nexterm.desktop
+          install -Dm644 data/io.nexterm.Terminal.svg Nexterm.AppDir/Nexterm.svg
+          install -Dm644 data/io.nexterm.Terminal.desktop Nexterm.AppDir/usr/share/applications/io.nexterm.Terminal.desktop
+          install -Dm644 data/io.nexterm.Terminal.svg Nexterm.AppDir/usr/share/icons/hicolor/scalable/apps/io.nexterm.Terminal.svg
 
       - name: Download AppImage tooling
         run: |
