@@ -1,4 +1,3 @@
-//! The processes behind a terminal.
 
 use std::fs;
 use std::os::fd::AsRawFd;

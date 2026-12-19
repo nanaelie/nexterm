@@ -1,4 +1,3 @@
-//! Preferences window. Every change is applied and saved immediately.
 
 mod appearance;
 mod configuration;

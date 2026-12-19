@@ -1,4 +1,3 @@
-//! The main menu of the header bar and the About dialog.
 
 use gtk4 as gtk;
 use gtk4::gio;

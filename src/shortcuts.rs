@@ -1,4 +1,3 @@
-//! Configurable keyboard shortcuts, stored as GTK accelerator strings.
 
 use gtk4::prelude::*;
 use serde::{Deserialize, Serialize};

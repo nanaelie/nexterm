@@ -1,4 +1,3 @@
-//! Read-only view of this machine's interfaces and listening sockets.
 
 use std::collections::HashMap;
 use std::ffi::CStr;

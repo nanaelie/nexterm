@@ -1,4 +1,3 @@
-//! Reading, writing, importing and exporting the TOML configuration.
 
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
@@ -19,7 +18,6 @@ const SECTIONS: [&str; 10] = [
     "shortcuts",
     "window",
     "security",
-    // Written by earlier versions, ignored.
     "appearance",
 ];
 

@@ -1,4 +1,3 @@
-//! Creation and styling of VTE widgets.
 
 use gtk4::{gdk, gio, glib, pango};
 use std::path::Path;

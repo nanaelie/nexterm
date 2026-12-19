@@ -1,4 +1,3 @@
-//! Right-click menu. Entries are window actions, so GTK greys out disabled ones.
 
 use gtk4 as gtk;
 use gtk4::gio;

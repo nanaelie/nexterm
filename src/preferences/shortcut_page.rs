@@ -1,4 +1,3 @@
-//! Shortcut editor: click a shortcut, then press the new keys.
 
 use gtk4 as gtk;
 use gtk4::prelude::*;

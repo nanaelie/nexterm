@@ -1,4 +1,3 @@
-//! Application life cycle and the state shared by every window.
 
 use gtk4 as gtk;
 use gtk4::prelude::*;

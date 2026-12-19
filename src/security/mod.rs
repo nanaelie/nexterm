@@ -1,5 +1,3 @@
-//! Local, passive security helpers. Nothing here opens a network connection,
-//! runs a command or records terminal content.
 
 pub mod hud;
 pub mod network;

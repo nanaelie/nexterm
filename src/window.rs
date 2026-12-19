@@ -1,4 +1,3 @@
-//! A window: the single top bar with its tabs, the actions and the shutdown.
 
 use gtk4 as gtk;
 use gtk4::prelude::*;
@@ -62,7 +61,6 @@ impl TerminalWindow {
         notebook.set_scrollable(true);
         notebook.set_show_border(false);
         notebook.set_vexpand(true);
-        //notebook.add_css_class("notebook-style");
 
         let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
         root.add_css_class("main-root");

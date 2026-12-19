@@ -1,4 +1,3 @@
-//! Preferences model, defaults and validation. File access lives in [`io`].
 
 pub mod io;
 
@@ -15,7 +14,7 @@ pub const PADDING_RANGE: (i32, i32) = (0, 64);
 pub const CURSOR_SHAPES: [&str; 3] = ["block", "ibeam", "underline"];
 pub const BELL_MODES: [&str; 2] = ["none", "audible"];
 pub const CLOSE_LAST_TAB: [&str; 2] = ["replace", "close"];
-pub const NEW_TAB_DIRECTORY: [&str; 2] = ["configured", "current"];
+pub const NEW_TAB_DIRECTORY: [&str; 2] = ["current", "configured"];
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
@@ -169,7 +168,7 @@ impl Default for BehaviorConfig {
         Self {
             confirm_close: true,
             close_last_tab: "replace".into(),
-            new_terminal_directory: "configured".into(),
+            new_terminal_directory: "current".into(),
             copy_on_selection: false,
             close_on_exit: false,
         }
@@ -190,7 +189,6 @@ pub fn home_dir() -> PathBuf {
     dirs::home_dir().unwrap_or_else(|| PathBuf::from("/"))
 }
 
-/// The user's `$SHELL` when it exists, otherwise a system shell.
 pub fn user_shell() -> String {
     std::env::var("SHELL")
         .ok()
@@ -204,7 +202,6 @@ pub fn user_shell() -> String {
         })
 }
 
-/// Shells offered in the preferences: `$SHELL` first, then `/etc/shells`.
 pub fn detect_shells() -> Vec<String> {
     let listed = std::fs::read_to_string("/etc/shells").unwrap_or_default();
     let mut shells: Vec<String> = Vec::new();
@@ -230,14 +227,14 @@ pub fn detect_shells() -> Vec<String> {
     shells
 }
 
-/// Rewrites values written by earlier Nexterm versions.
 pub fn migrate(config: &mut AppConfig) {
     if config.theme == "Light" {
         config.theme = themes::DEFAULT_THEME.into();
         config.colors = ColorConfig::default();
     }
-    if config.behavior.new_terminal_directory == "home" {
-        config.behavior.new_terminal_directory = "configured".into();
+    if config.behavior.new_terminal_directory != NEW_TAB_DIRECTORY[0] ||
+        config.behavior.new_terminal_directory != NEW_TAB_DIRECTORY[1] {
+        config.behavior.new_terminal_directory = NEW_TAB_DIRECTORY[0].into();
     }
 }
 
@@ -267,7 +264,6 @@ fn check_color(value: &mut String, fallback: &str, name: &str, problems: &mut Ve
     }
 }
 
-/// Repairs every invalid value and describes each repair.
 pub fn sanitize(config: &mut AppConfig) -> Vec<String> {
     let mut problems = Vec::new();
     let defaults = AppConfig::default();
@@ -362,8 +358,7 @@ pub fn sanitize(config: &mut AppConfig) -> Vec<String> {
     if config
         .custom_theme
         .as_ref()
-        .is_some_and(|theme| !theme.is_valid())
-    {
+        .is_some_and(|theme| !theme.is_valid()) {
         problems.push("custom_theme contains an invalid color or name".into());
         config.custom_theme = None;
     }
@@ -402,10 +397,12 @@ mod tests {
     #[test]
     fn legacy_values_are_migrated() {
         let mut config = AppConfig::default();
+        let config2 = AppConfig::default();
         config.theme = "Light".into();
         config.colors.background = "#ffffff".into();
-        config.behavior.new_terminal_directory = "home".into();
+        config.behavior.new_terminal_directory = "homenn".into();
         migrate(&mut config);
+        println!("{} | {}", config.behavior.new_terminal_directory, config2.behavior.new_terminal_directory);
         assert_eq!(config, AppConfig::default());
     }
 }

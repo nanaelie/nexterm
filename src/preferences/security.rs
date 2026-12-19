@@ -1,4 +1,3 @@
-//! Switches for the security features.
 
 use gtk4 as gtk;
 

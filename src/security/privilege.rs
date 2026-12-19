@@ -1,4 +1,3 @@
-//! Is the terminal currently acting as root, or connected through SSH?
 
 use std::fs;
 

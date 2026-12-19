@@ -92,17 +92,28 @@ cargo install cargo-deb
 ./packaging/build-deb.sh
 ```
 
-Prepare an AppImage AppDir:
+Build an AppImage (requires `linuxdeploy`, `linuxdeploy-plugin-gtk`,
+`appimagetool`, and the GTK4/VTE4 development files):
 
 ```bash
-./packaging/nexterm-appimage.sh
+./packaging/nexterm-appimage.sh [output-directory]
 ```
 
-Build Flatpak:
+The script bundles GTK4/VTE4 and their runtime resources. It leaves shells
+provided by the host system available to Nexterm; it does not bundle Bash.
+
+Build Flatpak (the manifest builds VTE 0.84.0 from a checksummed release
+archive, downloads checksummed Cargo sources, and uses the GNOME 50 runtime
+plus its Rust SDK extension):
 
 ```bash
-flatpak-builder --force-clean build-dir io.nexterm.Terminal.yml
+flatpak-builder --force-clean --user build-dir io.nexterm.Terminal.yml
 ```
+
+When `Cargo.lock` changes, regenerate `cargo-sources.json` with the
+[flatpak-cargo-generator](https://github.com/flatpak/flatpak-builder-tools/tree/master/cargo)
+before building. This lets Flatpak compile offline without relying on a
+pre-populated Cargo cache.
 
 ## Troubleshooting
 

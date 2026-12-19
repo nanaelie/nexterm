@@ -1,4 +1,3 @@
-//! Side panel listing local interfaces and listening ports, on demand.
 
 use gtk4 as gtk;
 use gtk4::prelude::*;

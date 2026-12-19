@@ -1,5 +1,3 @@
-//! Recognizes clipboard contents that deserve a second look before reaching a shell.
-//! It is a safety net against accidents, not a guarantee that a paste is safe.
 
 fn is_invisible(c: char) -> bool {
     matches!(c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}')

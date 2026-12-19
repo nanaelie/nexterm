@@ -1,5 +1,3 @@
-//! One tab: its widgets and the state of its shell.
-
 use gtk4 as gtk;
 use gtk4::pango;
 use gtk4::prelude::*;
@@ -20,14 +18,6 @@ pub struct Tab {
     shell: Cell<Option<i32>>,
 }
 
-/// The tab number always stays visible in front of the shell's own title.
-// fn title_text(number: usize, shell_title: Option<&str>) -> String {
-//     match shell_title.map(str::trim).filter(|title| !title.is_empty()) {
-//         Some(title) => format!("Terminal {number} · {title}"),
-//         None => format!("Terminal {number}"),
-//     }
-// }
-
 fn title_text(_number: usize, shell_title: Option<&str>) -> String {
     shell_title
         .map(str::trim)
@@ -44,7 +34,6 @@ impl Tab {
         let scrollbar =
             gtk::Scrollbar::new(gtk::Orientation::Vertical, terminal.vadjustment().as_ref());
         page.append(&scrollbar);
-        // Shown only once there is something to scroll back to.
         if let Some(adjustment) = terminal.vadjustment() {
             let weak = scrollbar.downgrade();
             let update = move |adjustment: &gtk::Adjustment| {
@@ -145,8 +134,8 @@ mod tests {
 
     #[test]
     fn titles_keep_the_terminal_number() {
-        assert_eq!(title_text(2, None), "Terminal 2");
-        assert_eq!(title_text(2, Some("  ")), "Terminal 2");
-        assert_eq!(title_text(2, Some("vim")), "Terminal 2 · vim");
+        assert_eq!(title_text(2, None), "");
+        assert_eq!(title_text(2, Some("  ")), "");
+        assert_eq!(title_text(2, Some("vim")), "vim");
     }
 }

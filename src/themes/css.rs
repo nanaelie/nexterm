@@ -1,4 +1,3 @@
-//! The single style sheet. Reloading one provider drops all previous rules.
 
 use gtk4 as gtk;
 
