@@ -239,7 +239,7 @@ jobs:
             --output linuxdeploy
 
           curl --fail --location --show-error --retry 5 --retry-all-errors --retry-delay 2 \
-            https://github.com/linuxdeploy/linuxdeploy-plugin-gtk/releases/download/continuous/linuxdeploy-plugin-gtk.sh \
+            https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh \
             --output linuxdeploy-plugin-gtk.sh
 
           curl --fail --location --show-error --retry 5 --retry-all-errors --retry-delay 2 \
