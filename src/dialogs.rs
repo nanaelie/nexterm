@@ -10,6 +10,7 @@ pub fn notify(parent: Option<&impl IsA<gtk::Window>>, message: &str, detail: &st
         .resizable(false)
         .decorated(false)
         .build();
+    dialog.add_css_class("confirm-dialog-window");
     if let Some(parent) = parent {
         dialog.set_transient_for(Some(parent));
     }
@@ -62,6 +63,7 @@ pub fn confirm(
         .resizable(false)
         .decorated(false)
         .build();
+    dialog.add_css_class("confirm-dialog-window");
 
     let content = gtk::Box::new(gtk::Orientation::Vertical, 16);
     content.add_css_class("confirm-dialog");
@@ -121,9 +123,9 @@ pub fn confirm(
             if let Some(dialog) = weak.upgrade() {
                 dialog.close();
             }
-            glib::Propagation::Stop
+            gtk::glib::Propagation::Stop
         } else {
-            glib::Propagation::Proceed
+            gtk::glib::Propagation::Proceed
         }
     });
     dialog.add_controller(keys);
