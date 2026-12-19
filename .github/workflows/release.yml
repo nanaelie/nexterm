@@ -1,0 +1,303 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - feature/cyber-hud
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Validate and build Nexterm
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            pkg-config \
+            libgtk-4-dev \
+            libadwaita-1-dev \
+            libvte-2.91-gtk4-dev
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Check compilation
+        run: cargo check --locked
+
+      - name: Run tests
+        run: cargo test --locked
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Verify release binary
+        run: |
+          test -x target/release/nexterm
+          file target/release/nexterm
+          ldd target/release/nexterm
+
+      - name: Upload release binary and metadata
+        uses: actions/upload-artifact@v7
+        with:
+          name: nexterm-build
+          path: |
+            target/release/nexterm
+            Cargo.toml
+            Cargo.lock
+            LICENSE
+            data/io.nexterm.Terminal.desktop
+            data/io.nexterm.Terminal.svg
+            data/io.nexterm.Terminal.metainfo.xml
+          if-no-files-found: error
+          retention-days: 7
+
+  deb:
+    name: Build and verify DEB
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download build
+        uses: actions/download-artifact@v8
+        with:
+          name: nexterm-build
+          path: .
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-deb
+        run: cargo install cargo-deb --locked
+
+      - name: Build Debian package
+        run: |
+          cargo deb --no-build --locked
+          mkdir -p dist
+          find target/debian -maxdepth 1 -type f -name '*.deb' -exec cp {} dist/ \;
+          test -n "$(find dist -maxdepth 1 -name '*.deb' -print -quit)"
+
+      - name: Verify Debian package
+        run: |
+          package="$(find dist -maxdepth 1 -name '*.deb' -print -quit)"
+          dpkg-deb --info "$package"
+          dpkg-deb --contents "$package"
+          dpkg-deb --extract "$package" extracted-deb
+          test -x extracted-deb/usr/bin/nexterm
+          test -f extracted-deb/usr/share/applications/io.nexterm.Terminal.desktop
+          test -f extracted-deb/usr/share/metainfo/io.nexterm.Terminal.metainfo.xml
+
+      - name: Upload DEB
+        uses: actions/upload-artifact@v7
+        with:
+          name: nexterm-deb
+          path: dist/*.deb
+          if-no-files-found: error
+          retention-days: 14
+
+  flatpak:
+    name: Build and verify Flatpak
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download build
+        uses: actions/download-artifact@v8
+        with:
+          name: nexterm-build
+          path: .
+
+      - name: Install Flatpak tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+
+      - name: Configure Flathub
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+      - name: Prepare Flatpak input
+        run: |
+          mkdir -p flatpak-source
+          install -Dm755 target/release/nexterm flatpak-source/nexterm
+          install -Dm644 data/io.nexterm.Terminal.desktop flatpak-source/io.nexterm.Terminal.desktop
+          install -Dm644 data/io.nexterm.Terminal.svg flatpak-source/io.nexterm.Terminal.svg
+          install -Dm644 data/io.nexterm.Terminal.metainfo.xml flatpak-source/io.nexterm.Terminal.metainfo.xml
+          cat > flatpak-ci.yml <<'EOF'
+          app-id: io.nexterm.Terminal
+          runtime: org.gnome.Platform
+          runtime-version: '48'
+          sdk: org.gnome.Sdk
+          command: nexterm
+          finish-args:
+            - --share=ipc
+            - --socket=fallback-x11
+            - --socket=wayland
+            - --device=dri
+            - --filesystem=host
+            - --talk-name=org.freedesktop.Flatpak
+          modules:
+            - name: nexterm
+              buildsystem: simple
+              build-commands:
+                - install -Dm755 nexterm /app/bin/nexterm
+                - install -Dm644 io.nexterm.Terminal.desktop /app/share/applications/io.nexterm.Terminal.desktop
+                - install -Dm644 io.nexterm.Terminal.svg /app/share/icons/hicolor/scalable/apps/io.nexterm.Terminal.svg
+                - install -Dm644 io.nexterm.Terminal.metainfo.xml /app/share/metainfo/io.nexterm.Terminal.metainfo.xml
+              sources:
+                - type: dir
+                  path: flatpak-source
+          EOF
+
+      - name: Build Flatpak
+        run: |
+          flatpak-builder --user --force-clean --install-deps-from=flathub --repo=flatpak-repo flatpak-build flatpak-ci.yml
+          mkdir -p dist
+          flatpak build-bundle flatpak-repo dist/Nexterm.flatpak io.nexterm.Terminal
+
+      - name: Verify Flatpak bundle
+        run: |
+          flatpak install --user --noninteractive --assumeyes flatpak-repo io.nexterm.Terminal
+          flatpak info --user io.nexterm.Terminal
+          flatpak run --user --command=sh io.nexterm.Terminal -c 'test -x /app/bin/nexterm && test -f /app/share/applications/io.nexterm.Terminal.desktop && test -f /app/share/metainfo/io.nexterm.Terminal.metainfo.xml'
+          test -s dist/Nexterm.flatpak
+
+      - name: Upload Flatpak
+        uses: actions/upload-artifact@v7
+        with:
+          name: nexterm-flatpak
+          path: dist/Nexterm.flatpak
+          if-no-files-found: error
+          retention-days: 14
+
+  appimage:
+    name: Build and verify AppImage
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download build
+        uses: actions/download-artifact@v8
+        with:
+          name: nexterm-build
+          path: .
+
+      - name: Install AppImage build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            pkg-config \
+            libgtk-4-dev \
+            libadwaita-1-dev \
+            libvte-2.91-gtk4-dev \
+            file \
+            wget
+
+      - name: Prepare AppDir
+        run: |
+          mkdir -p Nexterm.AppDir/usr/bin Nexterm.AppDir/usr/share/applications Nexterm.AppDir/usr/share/icons/hicolor/scalable/apps
+          install -Dm755 target/release/nexterm Nexterm.AppDir/usr/bin/nexterm
+          install -Dm644 data/io.nexterm.Terminal.desktop Nexterm.AppDir/Nexterm.desktop
+          install -Dm644 data/io.nexterm.Terminal.svg Nexterm.AppDir/Nexterm.svg
+          install -Dm644 data/io.nexterm.Terminal.desktop Nexterm.AppDir/usr/share/applications/io.nexterm.Terminal.desktop
+          install -Dm644 data/io.nexterm.Terminal.svg Nexterm.AppDir/usr/share/icons/hicolor/scalable/apps/io.nexterm.Terminal.svg
+
+      - name: Download AppImage tooling
+        run: |
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O linuxdeploy
+          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-gtk/releases/download/continuous/linuxdeploy-plugin-gtk.sh -O linuxdeploy-plugin-gtk.sh
+          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O appimagetool
+          chmod +x linuxdeploy linuxdeploy-plugin-gtk.sh appimagetool
+
+      - name: Bundle GTK dependencies and create AppImage
+        run: |
+          export LINUXDEPLOY_PLUGIN_GTK=./linuxdeploy-plugin-gtk.sh
+          ./linuxdeploy --appimage-extract-and-run \
+            --appdir Nexterm.AppDir \
+            --desktop-file Nexterm.AppDir/Nexterm.desktop \
+            --icon-file Nexterm.AppDir/Nexterm.svg \
+            --plugin gtk
+          mkdir -p dist
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run Nexterm.AppDir dist/Nexterm-x86_64.AppImage
+          chmod +x dist/Nexterm-x86_64.AppImage
+
+      - name: Verify AppImage
+        run: |
+          file dist/Nexterm-x86_64.AppImage
+          test -s dist/Nexterm-x86_64.AppImage
+          ./dist/Nexterm-x86_64.AppImage --appimage-extract
+          test -x squashfs-root/AppRun
+          test -x squashfs-root/usr/bin/nexterm
+          test -f squashfs-root/Nexterm.desktop
+          test -f squashfs-root/Nexterm.svg
+
+      - name: Upload AppImage
+        uses: actions/upload-artifact@v7
+        with:
+          name: nexterm-appimage
+          path: dist/Nexterm-x86_64.AppImage
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - deb
+      - flatpak
+      - appimage
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download DEB
+        uses: actions/download-artifact@v8
+        with:
+          name: nexterm-deb
+          path: dist
+
+      - name: Download Flatpak
+        uses: actions/download-artifact@v8
+        with:
+          name: nexterm-flatpak
+          path: dist
+
+      - name: Download AppImage
+        uses: actions/download-artifact@v8
+        with:
+          name: nexterm-appimage
+          path: dist
+
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
