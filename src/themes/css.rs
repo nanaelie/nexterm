@@ -110,7 +110,79 @@ notebook > header > tabs > tab:checked { background: @secondary; color: @fg; }
 
 button { background: @secondary; color: @fg; border: 1px solid @border; border-radius: 4px; box-shadow: none; text-shadow: none; min-height: 22px; padding: 2px 8px; }
 button:hover { border-color: @accent; }
+button:focus,
+button:focus-visible,
+button:focus-within {
+    outline: none;
+    outline-width: 0;
+    box-shadow: none;
+}
 button:disabled { color: @muted; }
+
+window.confirm-dialog-window {
+    background: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+}
+.confirm-dialog {
+    background: @terminal;
+    color: @fg;
+    border: 1px solid @border;
+    border-radius: 10px;
+}
+.confirm-title {
+    color: @fg;
+    font-size: 1.25em;
+    font-weight: 700;
+}
+.confirm-detail {
+    color: @muted;
+    font-size: 0.95em;
+}
+.confirm-actions { margin-top: 4px; }
+button.confirm-cancel,
+button.confirm-destructive,
+button.confirm-primary {
+    min-height: 34px;
+    border: 1px solid @border;
+    border-radius: 6px;
+    outline: none;
+    box-shadow: none;
+}
+button.confirm-cancel {
+    background: @secondary;
+    color: @fg;
+}
+button.confirm-destructive {
+    background: alpha(#ff4d6d, 0.12);
+    color: #ff7a91;
+    border-color: alpha(#ff4d6d, 0.35);
+}
+button.confirm-primary {
+    background: @secondary;
+    color: @fg;
+}
+button.confirm-cancel:hover,
+button.confirm-primary:hover {
+    background: alpha(@accent, 0.12);
+    border-color: @border;
+}
+button.confirm-destructive:hover {
+    background: alpha(#ff4d6d, 0.2);
+    border-color: alpha(#ff4d6d, 0.45);
+}
+button.confirm-cancel:focus,
+button.confirm-destructive:focus,
+button.confirm-primary:focus,
+button.confirm-cancel:focus-visible,
+button.confirm-destructive:focus-visible,
+button.confirm-primary:focus-visible {
+    outline: none;
+    outline-width: 0;
+    box-shadow: none;
+    border-color: @border;
+}
 button.flat, button.tab-close { background: transparent; border-color: transparent; color: @muted; min-width: 22px; padding: 1px 4px; }
 button.settings-close { min-width: 30px; padding: 0; }
 button.flat:hover, button.flat:checked { background: @secondary; color: @accent; border-color: transparent; }
