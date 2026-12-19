@@ -1,5 +1,7 @@
 use gtk4 as gtk;
 use gtk4::prelude::*;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 pub fn notify(parent: Option<&impl IsA<gtk::Window>>, message: &str, detail: &str) {
     eprintln!("Nexterm: {message}: {detail}");
@@ -104,11 +106,15 @@ pub fn confirm(
     });
 
     let weak = dialog.downgrade();
+    let accept = Rc::new(RefCell::new(Some(accept)));
+    let accept_clone = accept.clone();
     close.connect_clicked(move |_| {
         if let Some(dialog) = weak.upgrade() {
             dialog.close();
         }
-        accept();
+        if let Some(accept) = accept_clone.borrow_mut().take() {
+            accept();
+        }
     });
 
     actions.append(&cancel);

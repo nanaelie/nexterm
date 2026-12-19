@@ -88,7 +88,7 @@ notebook > header > tabs > tab:checked { background: @secondary; color: @fg; }
 .main-root.alert-ssh { border-color: #ffbd4a; }
 .badge { font-family: monospace; font-size: smaller; font-weight: bold; color: #ffbd4a; }
 .badge.alert-root, .alert-root .hud .badge { color: #ff4d6d; }
-.hud { font-family: monospace; font-size: 0.82em; color: @muted; border-top: 1px solid @border; padding: 1px 10px; min-height: 22px; }
+.hud { font-family: monospace; font-size: 0.8em; color: @muted; border-top: 1px solid @border; padding: 3px 10px; min-height: 24px; }
 .hud .secure { color: @accent; }
 .hud button { min-height: 16px; padding: 0 6px; }
 .network-panel { border-left: 1px solid @border; padding: 6px 10px; font-family: monospace; font-size: 0.85em; }
@@ -124,12 +124,13 @@ window.confirm-dialog-window {
     border: none;
     outline: none;
     box-shadow: none;
-}
+    }
 .confirm-dialog {
     background: @terminal;
     color: @fg;
     border: 1px solid @border;
     border-radius: 10px;
+    padding: 14px 20px;
 }
 .confirm-title {
     color: @fg;
