@@ -1,4 +1,3 @@
-
 pub mod io;
 
 use serde::{Deserialize, Serialize};
@@ -232,8 +231,9 @@ pub fn migrate(config: &mut AppConfig) {
         config.theme = themes::DEFAULT_THEME.into();
         config.colors = ColorConfig::default();
     }
-    if config.behavior.new_terminal_directory != NEW_TAB_DIRECTORY[0] ||
-        config.behavior.new_terminal_directory != NEW_TAB_DIRECTORY[1] {
+    if config.behavior.new_terminal_directory != NEW_TAB_DIRECTORY[0]
+        || config.behavior.new_terminal_directory != NEW_TAB_DIRECTORY[1]
+    {
         config.behavior.new_terminal_directory = NEW_TAB_DIRECTORY[0].into();
     }
 }
@@ -358,7 +358,8 @@ pub fn sanitize(config: &mut AppConfig) -> Vec<String> {
     if config
         .custom_theme
         .as_ref()
-        .is_some_and(|theme| !theme.is_valid()) {
+        .is_some_and(|theme| !theme.is_valid())
+    {
         problems.push("custom_theme contains an invalid color or name".into());
         config.custom_theme = None;
     }
@@ -402,7 +403,10 @@ mod tests {
         config.colors.background = "#ffffff".into();
         config.behavior.new_terminal_directory = "homenn".into();
         migrate(&mut config);
-        println!("{} | {}", config.behavior.new_terminal_directory, config2.behavior.new_terminal_directory);
+        println!(
+            "{} | {}",
+            config.behavior.new_terminal_directory, config2.behavior.new_terminal_directory
+        );
         assert_eq!(config, AppConfig::default());
     }
 }

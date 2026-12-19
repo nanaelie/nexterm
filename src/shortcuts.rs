@@ -1,4 +1,3 @@
-
 use gtk4::prelude::*;
 use serde::{Deserialize, Serialize};
 

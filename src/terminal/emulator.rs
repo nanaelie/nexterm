@@ -1,4 +1,3 @@
-
 use gtk4::{gdk, gio, glib, pango};
 use std::path::Path;
 use vte4::prelude::*;

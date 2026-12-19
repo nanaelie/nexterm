@@ -1,4 +1,3 @@
-
 use gtk4 as gtk;
 
 use super::Theme;
