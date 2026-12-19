@@ -455,6 +455,7 @@ version = "0.1.0"
 dependencies = [
  "dirs",
  "gtk4",
+ "libc",
  "serde",
  "toml",
  "vte4",

@@ -4,15 +4,15 @@ NEXTERM is a native Linux terminal emulator built with Rust, GTK4, and VTE4.
 
 ## Features
 
-- Independent reorderable terminal tabs
-- Bash, Zsh, Fish, and detected custom-shell support
-- Native terminal output search
-- Copy, paste, and context-menu actions
-- Cybersecurity, Midnight, Dracula, Nord, and Light themes
-- Persistent TOML configuration
-- Custom CSD header and window controls
-- Keyboard shortcuts and font scaling
-- Confirmation for closing active sessions
+- Independent, reorderable terminal tabs in a single compact top bar
+- Real shells through VTE: `$SHELL` by default, any shell listed in `/etc/shells`
+- ANSI, 256-color and TrueColor output with a full 16-color palette per theme
+- Literal search in the scrollback, with optional case matching
+- Context menu: copy, paste, select all, search, clear screen, new and close tab
+- Dark themes: Cybersecurity, Midnight, Dracula, Nord, Amber, plus your own
+- Live preferences (colors, fonts, terminal behavior, shortcuts), saved automatically
+- Configuration import and export with validation
+- Confirmation before closing a terminal that is still running a command
 - Desktop entry, AppStream metadata, DEB, AppImage, and Flatpak packaging templates
 
 ## Requirements
@@ -44,7 +44,10 @@ cargo build --release
 
 ## Configuration
 
-Configuration is stored at `~/.config/nexterm/config.toml`. Invalid numeric values are clamped and invalid configuration falls back safely without replacing unrelated settings.
+Preferences are stored in `~/.config/nexterm/config.toml` and written atomically. User themes are read from `~/.config/nexterm/themes/*.toml`.
+
+- A file that cannot be read or holds invalid values is copied to `config.toml.bak`; NEXTERM starts with safe values and tells you why.
+- An import is refused as a whole if any value is invalid. A shell that is not listed on the system is never applied from an imported file.
 
 ## Keyboard shortcuts
 
@@ -57,11 +60,15 @@ Configuration is stored at `~/.config/nexterm/config.toml`. Invalid numeric valu
 | Ctrl+Shift+C | Copy |
 | Ctrl+Shift+V | Paste |
 | Ctrl+Shift+F | Search |
+| Enter / Shift+Enter | Next / previous match |
+| Ctrl+, | Settings |
 | Ctrl+Plus | Increase font |
 | Ctrl+Minus | Decrease font |
 | Ctrl+0 | Reset font |
 | F11 | Fullscreen |
 | Escape | Close terminal search |
+
+All shortcuts except the search keys can be changed in Settings. Plain Ctrl+letter and Alt+letter are reserved for the shell.
 
 ## Packaging
 
@@ -88,4 +95,5 @@ flatpak-builder --force-clean build-dir io.nexterm.Terminal.yml
 
 - If no shell launches, verify that `/bin/bash` or the shell configured in Settings exists.
 - If GTK/VTE headers are missing, install the Ubuntu development packages listed above.
-- Terminal process cleanup depends on the Linux PTY and closing the terminal widget; closing the last tab follows the configured close behavior.
+- Closing a tab or window sends SIGHUP to the shell and its foreground job. Commands started with `nohup` or `setsid` keep running, as in other terminals.
+- The Flatpak template runs the shell inside the sandbox, not on the host.

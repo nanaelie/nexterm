@@ -1,0 +1,155 @@
+//! The single style sheet. Reloading one provider drops all previous rules.
+
+use gtk4 as gtk;
+
+use super::Theme;
+
+thread_local! {
+    static PROVIDER: gtk::CssProvider = {
+        let provider = gtk::CssProvider::new();
+        if let Some(display) = gtk::gdk::Display::default() {
+            gtk::style_context_add_provider_for_display(
+                &display,
+                &provider,
+                gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+            );
+        }
+        provider
+    };
+}
+
+pub fn apply(theme: &Theme, padding: i32) {
+    if let Some(settings) = gtk::Settings::default() {
+        settings.set_gtk_application_prefer_dark_theme(true);
+    }
+    PROVIDER.with(|provider| provider.load_from_data(&sheet(theme, padding)));
+}
+
+fn sheet(theme: &Theme, padding: i32) -> String {
+    let muted = theme.muted.as_deref().unwrap_or(&theme.foreground);
+    let template = r"
+window {
+    border-radius: 10px;
+    background-color: @terminal;
+    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: @fg;
+}
+window headerbar {
+    background-color: @terminal;
+    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: @fg;
+    border-bottom: 1px solid @border;
+    box-shadow: none;
+    min-height: 34px;
+}
+window > box {
+    border-radius: 10px;
+}
+.main-root,
+.preferences-root {
+    background-color: @terminal;
+    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
+    background-size: 20px 20px;
+    border-radius: 10px;
+}
+label { color: inherit; }
+
+notebook, notebook > stack {
+    background: transparent;
+    border: none;
+}
+notebook > header {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid @border;
+    padding: 0;
+}
+notebook > header > tabs { margin: 0; }
+notebook > header > tabs > tab { background: transparent; color: @muted; min-height: 24px; padding: 3px 4px 3px 10px; margin: 0; border: none; border-right: 1px solid @border; box-shadow: none; transition: background 120ms, color 120ms; }
+notebook > header > tabs > tab:hover { background: @secondary; color: @fg; }
+.preferences-notebook > header > tabs > tab,
+.preferences-notebook > header > tabs > tab:hover,
+.preferences-notebook > header > tabs > tab:checked,
+.preferences-notebook > header > tabs > tab:focus,
+.preferences-notebook > header > tabs > tab:focus-visible {
+    border: none;
+    border-left: none;
+    border-right: none;
+    outline-style: none;
+    outline-width: 0;
+    box-shadow: none;
+}
+.preferences-notebook > header > tabs > tab:checked { box-shadow: inset 0 -2px @accent; }
+notebook > header > tabs > tab:checked { background: @secondary; color: @fg; box-shadow: inset 0 -2px @accent; }
+.tab-exited { color: #ff4d6d; }
+
+.app-header {
+    background: transparent;
+    color: @fg;
+    padding: 6px 10px;
+    min-height: 30px;
+}
+ .header-section { color: @muted; font-size: smaller; letter-spacing: 1px; }
+.header-title { color: @fg; font-size: 0.95em; font-weight: 600; letter-spacing: 0.5px; }
+
+.brand { color: @accent; font-family: monospace; font-weight: bold; letter-spacing: 2px; padding: 0 4px; }
+.section { color: @accent; font-weight: bold; margin-top: 4px; }
+.hint { color: @muted; font-size: smaller; }
+.error { color: #ff4d6d; }
+.warning { color: #ffbd4a; }
+
+button { background: @secondary; color: @fg; border: 1px solid @border; border-radius: 4px; box-shadow: none; text-shadow: none; min-height: 22px; padding: 2px 8px; }
+button:hover { border-color: @accent; }
+button:disabled { color: @muted; }
+button.flat, button.tab-close { background: transparent; border-color: transparent; color: @muted; min-width: 22px; padding: 1px 4px; }
+button.settings-close { min-width: 30px; padding: 0; }
+button.flat:hover, button.flat:checked { background: @secondary; color: @accent; border-color: transparent; }
+button.tab-close { min-height: 18px; min-width: 18px; padding: 0; }
+button.tab-close:hover, button.window-close:hover { background: alpha(#ff4d6d, 0.18); color: #ff4d6d; border-color: transparent; }
+
+entry, spinbutton { background: @secondary; color: @fg; border: 1px solid @border; border-radius: 4px; box-shadow: none; min-height: 26px; }
+entry:focus-within, spinbutton:focus-within { outline-color: @accent; border-color: @accent; }
+entry.error { border-color: #ff4d6d; }
+spinbutton > button { border: none; }
+switch { background: @secondary; border: 1px solid @border; }
+switch:checked { background: alpha(@accent, 0.4); }
+switch > slider { background: @fg; box-shadow: none; }
+dropdown > button { font-weight: normal; }
+selection { background: @selection; color: @fg; }
+
+popover > contents, popover > arrow { background: @secondary; color: @fg; border: 1px solid @border; box-shadow: none; }
+popover listview, popover list { background: transparent; color: @fg; }
+popover modelbutton { min-height: 24px; padding: 1px 8px; border-radius: 3px; }
+popover modelbutton:hover, popover row:hover, popover row:selected { background: alpha(@accent, 0.15); }
+popover modelbutton:disabled { color: @muted; }
+
+.search-bar {
+    background-color: @secondary;
+    background-image: radial-gradient(circle, #00ff9f15 1px, transparent 1px);
+    background-size: 20px 20px;
+    border-top: 1px solid @border;
+    padding: 3px 6px;
+}
+.terminal-page {
+    background: transparent;
+    color: @fg;
+}
+.terminal-page vte-terminal { background: transparent; padding: @paddingpx; }
+.terminal-page scrollbar { background: transparent; border: none; }
+scrollbar slider { background: @border; min-width: 5px; min-height: 24px; }
+scrollbar slider:hover { background: @muted; }
+";
+    // `@bg` is replaced after the longer names that start the same way.
+    template
+        .replace("@border", &theme.border)
+        .replace("@bg", &theme.background)
+        .replace("@fg", &theme.foreground)
+        .replace("@muted", muted)
+        .replace("@accent", &theme.accent)
+        .replace("@secondary", &theme.secondary)
+        .replace("@selection", &theme.selection)
+        .replace("@terminal", &theme.terminal_background)
+        .replace("@padding", &padding.to_string())
+}
